@@ -9,6 +9,7 @@ between months. This repository runs the whole platform; each service has its ow
 |---|---|
 | Planilha | the entries of a month: search, filter, follow a subject with a `#tag` in the note, change or delete several entries at once, undo a deletion, see what is due in the next 7 days, import the statement of a bank after reviewing it, close the month, save it in Excel or PDF |
 | Compromissos | purchases in installments, entries that repeat every month, and the balance that the next 6 months end with |
+| Contas | what the bank, the wallet and any other account have today, and transfers between them |
 | Gráficos | the balance day by day, spending by category, income against expenses |
 | Metas | goals, with what to save each month, and a budget for each category |
 | Histórico | closed months and imported files, of any bank or made by hand (`.ofx`, `.xlsx`, `.xls`, `.ods`, `.csv`), month by month and year by year |
