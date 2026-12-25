@@ -1,0 +1,50 @@
+# Architecture
+
+## Who owns what
+
+- **ledger** owns every amount that moved. Nobody else writes an entry, and the
+  totals of a month are calculated here only.
+- **goals** owns goals and budget limits. What was spent comes from the ledger at
+  the moment of the question, so the two never disagree.
+- **reporting** owns nothing: it asks the other two and draws a PDF.
+- **gateway** owns the identity of who asks. It also joins the parts of a backup.
+- **web** shows what the services answer. It never calculates money.
+
+Each service has its own database and its own user in it.
+
+## Identity
+
+A login proxy authenticates the person and sends the address in
+`X-Forwarded-Email`. The gateway turns it into an owner, a UUID derived from the
+address, and sends only that to the services in `X-Owner-ID`. No service stores or
+logs the address.
+
+So each layer must be out of reach of whoever is not the layer before it. In the
+compose, networks do it; in Kubernetes, network policies.
+
+On one machine there is no proxy: the gateway serves a single owner
+(`IDENTITY_MODE=single`), and the site opens for that machine only.
+
+## Rules that hold everywhere
+
+- Money is a whole number of cents. A division gives the remainder to the last
+  part, so the parts always add up to the whole.
+- A closed month does not change until a person opens it again.
+- An import and a restore write everything or nothing. The answer names every
+  line to fix, and never repeats what is in it.
+- A contribution to a goal carries an identifier: sending it again changes nothing.
+- An error has a stable `code`. The text that a person reads is in the site.
+
+## A restore that touches two services
+
+The gateway first asks both to check their part, with nothing written. Then it
+writes one after the other, and puts the first one back if the second one fails.
+
+## Decisions
+
+| Decision | Why | Instead of |
+|---|---|---|
+| PostgreSQL per service | the data survives the browser and follows the person | everything in `localStorage`, as the old versions did |
+| The site and the API at one address | one login protects both, and no request crosses sites | two addresses with CORS |
+| `versions` pins every service | the platform is tested as a set | always the latest of each |
+| The site is built before its image | the design system is private, and its credential stays out of the layers | installing inside the image |
