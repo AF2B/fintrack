@@ -36,6 +36,8 @@ capabilities:
   value: {{ .root.Values.timeZone | quote }}
 - name: ENVIRONMENT
   value: production
+- name: GOMEMLIMIT
+  value: {{ $service.goMemory | quote }}
 - name: ADMIN_ADDRESS
   value: {{ printf ":%v" $service.adminPort | quote }}
 {{- end }}

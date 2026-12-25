@@ -29,6 +29,8 @@ login:
     limits: { memory: 64Mi }
 
 # callers: who may reach the service. Everyone else is refused by the network.
+# goMemory: where Go starts to free memory harder, about 10% below the limit of the
+#   container. Change both together.
 # databaseSecret: secret created by hand, whose key "url" has the connection.
 services:
   web:
@@ -49,6 +51,7 @@ services:
     resources:
       requests: { cpu: 25m, memory: 64Mi }
       limits: { memory: 256Mi }
+    goMemory: 230MiB
 
   ledger:
     tag: v8
@@ -60,6 +63,7 @@ services:
     resources:
       requests: { cpu: 50m, memory: 64Mi }
       limits: { memory: 256Mi }
+    goMemory: 230MiB
 
   goals:
     tag: v5
@@ -71,6 +75,7 @@ services:
     resources:
       requests: { cpu: 25m, memory: 64Mi }
       limits: { memory: 256Mi }
+    goMemory: 230MiB
 
   reporting:
     tag: v4
@@ -81,3 +86,5 @@ services:
     resources:
       requests: { cpu: 50m, memory: 128Mi }
       limits: { memory: 384Mi }
+    # Most of the limit is for Typst, a process of its own that draws the PDF.
+    goMemory: 128MiB
