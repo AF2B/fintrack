@@ -6,10 +6,11 @@ SHELL := /bin/bash
 SERVICES := services
 SHELLCHECK := koalaman/shellcheck:v0.11.0@sha256:61862eba1fcf09a484ebcc6feea46f1782532571a34ed51fedf90dd25f925a8d
 BACKUPS := backups
+CHART := chart
 PORT ?= 8000
 export PORT
 
-.PHONY: help install run stop logs status backup test check
+.PHONY: help install run stop logs status backup test publish check
 
 help: ## List the available targets
 	@awk 'BEGIN {FS = ":.*## "} /^[a-z-]+:.*## / {printf "  %-10s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -40,6 +41,11 @@ backup: ## Save everything in backups/
 test: ## Ask every running service for something, through the site
 	scripts/smoke.sh http://localhost:$(PORT)
 
+publish: ## Send the images to a registry: make publish REGISTRY=registry.example.com/fintrack
+	@test -n "$(REGISTRY)" || { echo "REGISTRY is required" >&2; exit 1; }
+	scripts/publish.sh versions "$(REGISTRY)"
+
 check: ## Check the files of this repository
 	docker compose config --quiet
+	scripts/check-chart.sh versions $(CHART)
 	docker run --rm --volume "$(CURDIR)/scripts:/scripts:ro" $(SHELLCHECK) $(addprefix /,$(wildcard scripts/*.sh))

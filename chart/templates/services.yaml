@@ -1,0 +1,85 @@
+{{- $registry := required "imageRegistry is required" .Values.imageRegistry }}
+{{- range $name, $service := .Values.services }}
+{{- $scope := dict "root" $ "name" $name }}
+{{- $image := printf "%s/fintrack-%s:%s" $registry $name $service.tag }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $name }}
+  labels: {{- include "fintrack.labels" $scope | nindent 4 }}
+spec:
+  selector: {{- include "fintrack.selector" $scope | nindent 4 }}
+  ports:
+    - name: http
+      port: {{ $service.port }}
+      targetPort: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $name }}
+  labels: {{- include "fintrack.labels" $scope | nindent 4 }}
+spec:
+  replicas: {{ $service.replicas }}
+  selector:
+    matchLabels: {{- include "fintrack.selector" $scope | nindent 6 }}
+  template:
+    metadata:
+      labels: {{- include "fintrack.labels" $scope | nindent 8 }}
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        # The image of the site names its user, and Kubernetes only trusts numbers.
+        runAsUser: {{ eq $name "web" | ternary 101 65532 }}
+        seccompProfile:
+          type: RuntimeDefault
+      {{- if $service.databaseSecret }}
+      # Safe with several replicas: the migrations hold a lock in the database.
+      initContainers:
+        - name: migrate
+          image: {{ $image }}
+          args: [migrate]
+          env: {{- include "fintrack.environment" $scope | nindent 12 }}
+          resources: {{- toYaml $service.resources | nindent 12 }}
+          securityContext: {{- include "fintrack.containerSecurity" $ | nindent 12 }}
+      {{- end }}
+      containers:
+        - name: {{ $name }}
+          image: {{ $image }}
+          env: {{- include "fintrack.environment" $scope | nindent 12 }}
+          ports:
+            - name: http
+              containerPort: {{ $service.port }}
+            {{- with $service.adminPort }}
+            - name: admin
+              containerPort: {{ . }}
+            {{- end }}
+          readinessProbe:
+            httpGet:
+              path: {{ eq $name "web" | ternary "/healthz" "/readyz" }}
+              port: http
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 10
+            failureThreshold: 6
+          lifecycle:
+            preStop:
+              # The proxies need a moment to stop sending requests here.
+              sleep:
+                seconds: 5
+          resources: {{- toYaml $service.resources | nindent 12 }}
+          securityContext: {{- include "fintrack.containerSecurity" $ | nindent 12 }}
+          volumeMounts:
+            - name: temporary
+              mountPath: /tmp
+      volumes:
+        - name: temporary
+          emptyDir:
+            sizeLimit: 256Mi
+{{- end }}

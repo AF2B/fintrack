@@ -25,6 +25,7 @@ services:
   gateway:
     <<: *hardened
     build: services/fintrack-gateway
+    image: fintrack-gateway:local
     environment:
       <<: *settings
       IDENTITY_MODE: single
@@ -82,6 +83,7 @@ services:
   reporting:
     <<: *hardened
     build: services/fintrack-reporting
+    image: fintrack-reporting:local
     tmpfs: [/tmp]
     environment:
       <<: *settings

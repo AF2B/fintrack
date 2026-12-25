@@ -1,0 +1,14 @@
+{{- range $name, $service := .Values.services }}
+{{- if gt (int $service.replicas) 1 }}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: {{ $name }}
+  labels: {{- include "fintrack.labels" (dict "root" $ "name" $name) | nindent 4 }}
+spec:
+  maxUnavailable: 1
+  selector:
+    matchLabels: {{- include "fintrack.selector" (dict "root" $ "name" $name) | nindent 6 }}
+{{- end }}
+{{- end }}

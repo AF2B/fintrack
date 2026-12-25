@@ -1,0 +1,83 @@
+# Address that people open. Required.
+host: ""
+
+# Where the images are, such as registry.example.com/fintrack. Required.
+imageRegistry: ""
+
+timeZone: America/Sao_Paulo
+
+ingress:
+  className: nginx
+  # A restore sends up to 32 MB, and nginx refuses more than 1 MB on its own.
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-body-size: 32m
+  # Secret with the certificate of the host.
+  tlsSecret: fintrack-tls
+
+# Namespace of Prometheus. Empty closes the ports with the metrics to everyone.
+monitoringNamespace: ""
+
+login:
+  image: quay.io/oauth2-proxy/oauth2-proxy:v7.15.6@sha256:c3415e8660af553f5e18f5d90db050614c02493c0ac6260ac59442f6d9b12048
+  provider: google
+  replicas: 2
+  # Secret created by hand, with client-id, client-secret, cookie-secret and
+  # emails: the addresses that may sign in, one per line.
+  secret: fintrack-login
+  resources:
+    requests: { cpu: 10m, memory: 32Mi }
+    limits: { memory: 64Mi }
+
+# callers: who may reach the service. Everyone else is refused by the network.
+# databaseSecret: secret created by hand, whose key "url" has the connection.
+services:
+  web:
+    tag: v12
+    port: 8080
+    replicas: 2
+    callers: [login]
+    resources:
+      requests: { cpu: 10m, memory: 16Mi }
+      limits: { memory: 64Mi }
+
+  gateway:
+    tag: v4
+    port: 8080
+    adminPort: 9090
+    replicas: 2
+    callers: [web]
+    resources:
+      requests: { cpu: 25m, memory: 64Mi }
+      limits: { memory: 256Mi }
+
+  ledger:
+    tag: v8
+    port: 8081
+    adminPort: 9091
+    replicas: 2
+    callers: [gateway, goals, reporting]
+    databaseSecret: fintrack-ledger-database
+    resources:
+      requests: { cpu: 50m, memory: 64Mi }
+      limits: { memory: 256Mi }
+
+  goals:
+    tag: v5
+    port: 8082
+    adminPort: 9092
+    replicas: 2
+    callers: [gateway, reporting]
+    databaseSecret: fintrack-goals-database
+    resources:
+      requests: { cpu: 25m, memory: 64Mi }
+      limits: { memory: 256Mi }
+
+  reporting:
+    tag: v4
+    port: 8083
+    adminPort: 9093
+    replicas: 2
+    callers: [gateway]
+    resources:
+      requests: { cpu: 50m, memory: 128Mi }
+      limits: { memory: 384Mi }
