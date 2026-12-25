@@ -40,6 +40,13 @@ capabilities:
   value: {{ $service.goMemory | quote }}
 - name: ADMIN_ADDRESS
   value: {{ printf ":%v" $service.adminPort | quote }}
+{{- with .root.Values.sentrySecret }}
+- name: SENTRY_DSN
+  valueFrom:
+    secretKeyRef:
+      name: {{ . }}
+      key: dsn
+{{- end }}
 {{- end }}
 {{- if eq .name "gateway" }}
 - name: IDENTITY_MODE
