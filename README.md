@@ -17,15 +17,21 @@ between months. This repository runs the whole platform; each service has its ow
 ## How it is built
 
 ```mermaid
-flowchart LR
-  person([Person]) --> web
-  web --> gateway
-  gateway --> ledger & goals & reporting
-  goals --> ledger
-  reporting --> ledger & goals
-  ledger --> ledgerdb[(ledger)]
-  goals --> goalsdb[(goals)]
+flowchart TD
+  person([Person]) --> login["Login proxy<br/>only for several people"]
+  login -->|X-Forwarded-Email| web["web<br/>site and nginx"]
+  web -->|/api| gateway["gateway<br/>who is asking"]
+  gateway -->|X-Owner-ID| ledger["ledger<br/>what moved"]
+  gateway -->|X-Owner-ID| goals["goals<br/>what is planned"]
+  gateway -->|X-Owner-ID| reporting["reporting<br/>PDF"]
+  goals -->|what was spent| ledger
+  reporting -->|reads| ledger
+  reporting -->|reads| goals
+  ledger --> ledgerdb[("PostgreSQL<br/>ledger")]
+  goals --> goalsdb[("PostgreSQL<br/>goals")]
 ```
+
+On one machine there is no login proxy: the person reaches `web` directly.
 
 | Repository | What it does |
 |---|---|
@@ -43,7 +49,54 @@ flowchart LR
 - **Operation**: Docker Compose on one machine, Helm on Kubernetes, metrics for
   Prometheus and error reports to Sentry.
 
-[ARCHITECTURE.md](ARCHITECTURE.md) explains the rules that hold everywhere.
+[ARCHITECTURE.md](ARCHITECTURE.md) explains who owns what, the rules that hold
+everywhere and why each decision was taken.
+
+### The way of a request
+
+Seeing the budgets of a month goes through every layer. The gateway is the last one
+that knows the address of the person.
+
+```mermaid
+%%{init: {"sequence": {"actorMargin": 15, "width": 120, "mirrorActors": false}}}%%
+sequenceDiagram
+  actor P as Person
+  participant W as web
+  participant G as gateway
+  participant O as goals
+  participant L as ledger
+  P->>W: GET /api/budgets/2026-12
+  W->>G: GET /budgets/2026-12
+  G->>G: finds the owner,<br/>drops cookies and address
+  G->>O: X-Owner-ID, X-Request-ID
+  par at the same time
+    O->>O: limits, from<br/>its database
+  and
+    O->>L: categories
+    L-->>O: every category
+  and
+    O->>L: entries of the month
+    L-->>O: spending by category
+  end
+  O-->>P: limit, spent and what is left
+```
+
+### A restore
+
+A backup has a part of the ledger and a part of the goals. A restore changes both or
+none.
+
+```mermaid
+flowchart TD
+  file([File sent by the person]) --> check{{"Do both services<br/>accept their part?"}}
+  check -->|no| refused["Nothing changes<br/>the answer says what to fix"]
+  check -->|yes| keep[Keep what the ledger has now]
+  keep --> ledger[Write the ledger]
+  ledger --> goals{{"Write the goals"}}
+  goals -->|done| done([Everything restored])
+  goals -->|failed| undo[Put the ledger back]
+  undo --> failed(["Error<br/>the data is the one from before"])
+```
 
 ## Run on one machine
 
