@@ -23,7 +23,9 @@ So each layer must be out of reach of whoever is not the layer before it. In the
 compose, networks do it; in Kubernetes, network policies.
 
 On one machine there is no proxy: the gateway serves a single owner
-(`IDENTITY_MODE=single`), and the site opens for that machine only.
+(`IDENTITY_MODE=single`), and the site opens for that machine only. It answers to
+`localhost` and to an address, never to another name: a page on the internet could
+point its own name at this machine and read the data.
 
 ## Rules that hold everywhere
 
