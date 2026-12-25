@@ -26,6 +26,8 @@ expect /historico '<div id="root">'
 expect /api/session email
 expect "/api/transactions?month=$month" summary
 expect /api/goals summary
+expect /api/months/forecast starting_cents
+expect /api/transactions/upcoming expenses
 expect "/api/budgets/$month" "$month"
 expect "/api/reports/months/$month" %PDF
 expect /api/reports/history %PDF
