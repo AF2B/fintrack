@@ -3,6 +3,19 @@
 Personal finance: entries, installments, budgets, goals and the comparison
 between months. This repository runs the whole platform; each service has its own.
 
+## What a person does with it
+
+| Page | What it is for |
+|---|---|
+| Planilha | the entries of a month: search, filter, close the month, save it in Excel or PDF |
+| Compromissos | purchases in installments and entries that repeat every month |
+| Gráficos | the balance day by day, spending by category, income against expenses |
+| Metas | goals, with what to save each month, and a budget for each category |
+| Histórico | closed months and imported files, side by side |
+| Ajustes | own categories, backup and restore |
+
+## How it is built
+
 ```mermaid
 flowchart LR
   person([Person]) --> web
@@ -23,6 +36,15 @@ flowchart LR
 | [fintrack-reporting](https://github.com/AF2B/fintrack-reporting) | reports in PDF |
 | [fintrack-domain](https://github.com/AF2B/fintrack-domain) | money, dates and categories that the services share |
 
+- **Services**: Go, PostgreSQL 18 with `pgx`, Cobra, Viper and logrus. Typst draws
+  the PDF.
+- **Site**: React 18 and TypeScript, with Vite, TanStack Router, TanStack Query,
+  Zustand and CSS Modules, in the Borba Design System.
+- **Operation**: Docker Compose on one machine, Helm on Kubernetes, metrics for
+  Prometheus and error reports to Sentry.
+
+[ARCHITECTURE.md](ARCHITECTURE.md) explains the rules that hold everywhere.
+
 ## Run on one machine
 
 It needs Docker, Node and pnpm, and read access to the private repository of the
@@ -34,9 +56,10 @@ make run       # http://localhost:8000
 make test      # asks every service for something
 ```
 
-There is no login: the address opens on this machine only. The data stays in the
-Docker volume `fintrack_data`, and `make stop` keeps it. `make backup` saves
-everything in a file, which the page Ajustes restores.
+There is no login: the address opens on this machine only, and gives the data only
+to `localhost` or to an IP address. The data stays in the Docker volume
+`fintrack_data`, and `make stop` keeps it. `make backup` saves everything in a file,
+which the page Ajustes restores. `make` lists every target.
 
 ## Run for several people
 
@@ -69,7 +92,11 @@ pod can reach the gateway and claim to be anyone.
 
 ## Bring the data of an old version
 
-The old versions kept everything in the browser.
+The old versions kept everything in the browser. Their code stays on GitLab, only
+as a reference: [the first one](https://gitlab.com/andre.borbaaf2b/fintrack), in
+Clojure and ClojureScript, and
+[the second one](https://gitlab.com/andre.borbaaf2b/fintrack-platform), in OCaml and
+React.
 
 1. In the old application, save a backup. The file ends in `.edn` or `.json`.
 2. In this one, open Ajustes, choose Restaurar backup and send the file.
@@ -79,9 +106,15 @@ amount, were left out.
 
 ## Update
 
-Change the numbers in `versions` and in `chart/values.yaml`, then run `make install run test`. Every service
-applies its own migrations before it starts.
+1. Save a backup with `make backup`.
+2. Bring the new version of this repository: `git pull`.
+3. Run `make install run test`. Every service applies its own migrations before it
+   starts, and the data stays.
+
+To publish a new version of a service, change its number in `versions` and in
+`chart/values.yaml`: `make check` refuses the two when they differ.
 
 ## Versions
 
-Tags are `v1`, `v2`, `v3`...
+Tags are `v1`, `v2`, `v3`... Each one is a set of services tested together, and the
+file `versions` says which.
