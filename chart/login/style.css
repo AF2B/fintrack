@@ -1,0 +1,89 @@
+/* The page comes before the site: the only files that it may ask for are the fonts and the icon. */
+@font-face {
+  font-family: "Inter";
+  src: url("/fonts/Inter.ttf") format("truetype");
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("/fonts/JetBrainsMono.ttf") format("truetype");
+  font-weight: 100 800;
+  font-display: swap;
+}
+/* Tokens of the Borba Design System. */
+:root {
+  --background: 220 100% 3%;
+  --foreground: 0 0% 100%;
+  --muted-foreground: 204 13% 60%;
+  --accent: 208 100% 43%;
+  --border: 0 0% 20%;
+  --font-sans: "Inter", sans-serif;
+  --font-mono: "JetBrains Mono", "Roboto Mono", monospace;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: hsl(var(--background));
+  color: hsl(var(--foreground));
+  font-family: var(--font-sans);
+  line-height: 1.5;
+}
+header {
+  padding: 1rem 1.5rem;
+  border-bottom: 1px solid hsl(var(--border));
+}
+.brand {
+  color: inherit;
+  font-size: 1.25rem;
+  font-weight: 900;
+  text-decoration: none;
+}
+.mark { color: hsl(var(--accent)); }
+main {
+  max-width: 76rem;
+  margin: 0 auto;
+  padding: 5rem 1.5rem;
+}
+.label {
+  margin: 0;
+  color: hsl(var(--accent));
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+h1 {
+  margin: 0.5rem 0 1.5rem;
+  font-size: clamp(3rem, 12vw, 4.5rem);
+  font-weight: 900;
+  letter-spacing: -0.025em;
+  line-height: 1;
+}
+p { max-width: 34rem; margin: 0 0 2rem; }
+.detail {
+  margin-top: 2rem;
+  color: hsl(var(--muted-foreground));
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+}
+button {
+  padding: 0.75rem 1.5rem;
+  border: 1px solid hsl(var(--foreground));
+  border-radius: 0;
+  background: hsl(var(--foreground));
+  color: hsl(var(--background));
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+button:hover {
+  background: hsl(var(--background));
+  color: hsl(var(--foreground));
+}
+:focus-visible {
+  outline: 2px solid hsl(var(--accent));
+  outline-offset: 2px;
+}

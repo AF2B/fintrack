@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>Entrada recusada · FinTrack</title>
+    <style>/* style.css */</style>
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="/">BORBA<span class="mark">.</span></a>
+    </header>
+    <main>
+      <p class="label">FinTrack</p>
+      {{if eq .StatusCode 403}}
+      <h1>Sem acesso</h1>
+      <p>A conta não está na lista de quem pode entrar, ou a permissão foi negada no Google. Tente com outra conta, ou peça acesso a quem cuida do FinTrack.</p>
+      {{else}}
+      <h1>Não deu certo</h1>
+      <p>A entrada falhou no meio do caminho. Tente de novo.</p>
+      {{end}}
+      <form method="GET" action="{{.ProxyPrefix}}/sign_in">
+        <input type="hidden" name="rd" value="{{.Redirect}}" />
+        <button type="submit">Tentar de novo</button>
+      </form>
+      <p class="detail">Código do atendimento: {{.RequestID}}</p>
+    </main>
+  </body>
+</html>
