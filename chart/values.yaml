@@ -26,7 +26,8 @@ login:
   provider: google
   replicas: 2
   # Secret created by hand, with client-id, client-secret, cookie-secret and
-  # emails: the addresses that may sign in, one per line.
+  # emails: the addresses that may sign in, one per line. The key families is
+  # optional: who shares the same data, one family per line, the holder first.
   secret: fintrack-login
   resources:
     requests: { cpu: 10m, memory: 32Mi }
@@ -38,7 +39,7 @@ login:
 # databaseSecret: secret created by hand, whose key "url" has the connection.
 services:
   web:
-    tag: v35
+    tag: v36
     port: 8080
     replicas: 2
     callers: [login]
@@ -47,7 +48,7 @@ services:
       limits: { memory: 64Mi }
 
   gateway:
-    tag: v9
+    tag: v10
     port: 8080
     adminPort: 9090
     replicas: 2

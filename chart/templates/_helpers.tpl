@@ -51,6 +51,12 @@ capabilities:
 {{- if eq .name "gateway" }}
 - name: IDENTITY_MODE
   value: proxy
+- name: FAMILIES
+  valueFrom:
+    secretKeyRef:
+      name: {{ .root.Values.login.secret }}
+      key: families
+      optional: true
 - name: REPORTING_URL
   value: http://{{ include "fintrack.address" (dict "root" .root "name" "reporting") }}
 {{- end }}
