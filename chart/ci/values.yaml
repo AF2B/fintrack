@@ -2,3 +2,4 @@
 host: fintrack.example.com
 imageRegistry: registry.example.com/fintrack
 monitoringNamespace: monitoring
+sentrySecret: fintrack-sentry

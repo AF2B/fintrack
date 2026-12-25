@@ -55,6 +55,7 @@ only what is theirs.
    | `fintrack-goals-database` | `url` |
    | `fintrack-login` | `client-id`, `client-secret`, `cookie-secret` (32 random characters), `emails` (who may sign in, one per line) |
    | `fintrack-tls` | the certificate of the host |
+   | `fintrack-sentry` | `dsn`. Optional: only with `--set sentrySecret=fintrack-sentry`, to report errors |
 
 5. Install:
 
