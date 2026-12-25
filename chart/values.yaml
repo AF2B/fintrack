@@ -38,7 +38,7 @@ login:
 # databaseSecret: secret created by hand, whose key "url" has the connection.
 services:
   web:
-    tag: v18
+    tag: v19
     port: 8080
     replicas: 2
     callers: [login]
