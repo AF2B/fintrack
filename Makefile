@@ -33,10 +33,10 @@ logs: ## Follow the logs
 status: ## Show what is running
 	docker compose ps
 
+# Only the owner reads the file, and a broken transfer leaves none behind.
 backup: ## Save everything in backups/
-	@mkdir -p $(BACKUPS)
-	@file=$(BACKUPS)/fintrack-$$(date +%Y-%m-%d-%H%M%S).json; \
-	  curl --fail --silent --show-error --output "$$file" http://localhost:$(PORT)/api/backup && echo "$$file"
+	@umask 077; mkdir -p $(BACKUPS); file=$(BACKUPS)/fintrack-$$(date +%Y-%m-%d-%H%M%S).json; \
+	  curl --fail --silent --show-error --remove-on-error --output "$$file" http://localhost:$(PORT)/api/backup && echo "$$file"
 
 test: ## Ask every running service for something, through the site
 	scripts/smoke.sh http://localhost:$(PORT)
