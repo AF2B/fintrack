@@ -1,0 +1,117 @@
+# FinTrack for one person, on one machine. Nothing here has a login: only the
+# site has a port, and it is open to this machine only.
+name: fintrack
+
+x-hardened: &hardened
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  restart: unless-stopped
+
+x-settings: &settings
+  TIME_ZONE: ${TIME_ZONE:-America/Sao_Paulo}
+
+services:
+  web:
+    <<: *hardened
+    image: fintrack-web:local
+    pull_policy: never
+    tmpfs: [/tmp]
+    ports:
+      - "127.0.0.1:${PORT:-8000}:8080"
+    networks: [front]
+    depends_on: [gateway]
+
+  gateway:
+    <<: *hardened
+    build: services/fintrack-gateway
+    environment:
+      <<: *settings
+      IDENTITY_MODE: single
+      LEDGER_URL: http://ledger:8081
+      GOALS_URL: http://goals:8082
+      REPORTING_URL: http://reporting:8083
+    networks: [front, services]
+    depends_on: [ledger, goals, reporting]
+
+  ledger:
+    <<: *hardened
+    build: services/fintrack-ledger
+    image: fintrack-ledger:local
+    environment: &ledger
+      <<: *settings
+      DATABASE_URL: postgres://ledger:ledger@postgres:5432/ledger?sslmode=disable
+    networks: [services, data]
+    depends_on:
+      ledger-migrate: { condition: service_completed_successfully }
+
+  ledger-migrate:
+    <<: *hardened
+    image: fintrack-ledger:local
+    pull_policy: never
+    restart: "no"
+    command: [migrate]
+    environment: *ledger
+    networks: [data]
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  goals:
+    <<: *hardened
+    build: services/fintrack-goals
+    image: fintrack-goals:local
+    environment: &goals
+      <<: *settings
+      DATABASE_URL: postgres://goals:goals@postgres:5432/goals?sslmode=disable
+      LEDGER_URL: http://ledger:8081
+    networks: [services, data]
+    depends_on:
+      goals-migrate: { condition: service_completed_successfully }
+
+  goals-migrate:
+    <<: *hardened
+    image: fintrack-goals:local
+    pull_policy: never
+    restart: "no"
+    command: [migrate]
+    environment: *goals
+    networks: [data]
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  reporting:
+    <<: *hardened
+    build: services/fintrack-reporting
+    tmpfs: [/tmp]
+    environment:
+      <<: *settings
+      LEDGER_URL: http://ledger:8081
+      GOALS_URL: http://goals:8082
+    networks: [services]
+
+  # The passwords are not secret: nothing outside the network "data" gets here.
+  postgres:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD: postgres
+    volumes:
+      - data:/var/lib/postgresql
+      - ./postgres/databases.sql:/docker-entrypoint-initdb.d/databases.sql:ro
+    networks: [data]
+    healthcheck:
+      # The address matters: the first start also runs a server without one.
+      test: [CMD, pg_isready, --username=postgres, --host=127.0.0.1]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+networks:
+  front:
+  services:
+    internal: true
+  data:
+    internal: true
+
+volumes:
+  data:
