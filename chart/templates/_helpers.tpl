@@ -70,3 +70,12 @@ capabilities:
       key: url
 {{- end }}
 {{- end }}
+
+{{/* Pages of the login proxy, each one with its style inside. */}}
+{{- define "fintrack.loginPages" -}}
+{{- $style := .Files.Get "login/style.css" -}}
+{{- range $page := list "sign_in.html" "error.html" }}
+{{ $page }}: |
+  {{- $.Files.Get (printf "login/%s" $page) | replace "/* style.css */" $style | nindent 2 }}
+{{- end }}
+{{- end }}

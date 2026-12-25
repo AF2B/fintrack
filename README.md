@@ -119,6 +119,9 @@ which the page Ajustes restores. `make` lists every target.
 The chart puts the platform in Kubernetes behind a Google login. Each person sees
 only what is theirs.
 
+The pages of the login are in `chart/login`, with the brand. Before the login, only the
+fonts, the icons and the manifest of the site are open: they are the same for everyone.
+
 1. Send the images: `make publish REGISTRY=registry.example.com/fintrack`.
 2. Create two PostgreSQL databases, one for the ledger and one for the goals.
 3. Create an OAuth client at Google with the return address

@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>Entrar · FinTrack</title>
+    <style>/* style.css */</style>
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="/">BORBA<span class="mark">.</span></a>
+    </header>
+    <main>
+      <p class="label">Controle financeiro pessoal</p>
+      <h1>FinTrack</h1>
+      <p>Entre com a sua conta do Google. O FinTrack recebe só o seu e-mail, para saber quais dados são seus.</p>
+      <form method="GET" action="{{.ProxyPrefix}}/start">
+        <input type="hidden" name="rd" value="{{.Redirect}}" />
+        <button type="submit">Entrar com o Google</button>
+      </form>
+    </main>
+  </body>
+</html>

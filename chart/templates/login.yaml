@@ -12,6 +12,13 @@ spec:
       port: 4180
       targetPort: http
 ---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: login-pages
+  labels: {{- include "fintrack.labels" $scope | nindent 4 }}
+data: {{- include "fintrack.loginPages" $ | nindent 2 }}
+---
 # The only way in. It replaces whatever X-Forwarded-Email a browser sends.
 apiVersion: apps/v1
 kind: Deployment
@@ -25,6 +32,9 @@ spec:
   template:
     metadata:
       labels: {{- include "fintrack.labels" $scope | nindent 8 }}
+      annotations:
+        # The proxy reads the pages only when it starts.
+        checksum/pages: {{ include "fintrack.loginPages" $ | sha256sum }}
     spec:
       automountServiceAccountToken: false
       enableServiceLinks: false
@@ -47,7 +57,10 @@ spec:
             - --cookie-name=__Host-fintrack
             # The screens expect a refusal, not the page of the login.
             - --api-route=^/api/
-            - --skip-provider-button=true
+            - --custom-templates-dir=/etc/fintrack-pages
+            # What the page of the login and the installation on a phone ask for.
+            # It is the same for everyone.
+            - --skip-auth-route=GET=^/(fonts/[A-Za-z-]+\.ttf|icons/[a-z0-9-]+\.png|favicon\.svg|manifest\.json)$
             # As long as the site waits for a report or a restore.
             - --upstream-timeout=60s
           env:
@@ -77,6 +90,9 @@ spec:
             - name: emails
               mountPath: /etc/fintrack
               readOnly: true
+            - name: pages
+              mountPath: /etc/fintrack-pages
+              readOnly: true
       volumes:
         - name: emails
           secret:
@@ -84,6 +100,9 @@ spec:
             items:
               - key: emails
                 path: emails
+        - name: pages
+          configMap:
+            name: login-pages
 ---
 apiVersion: networking.k8s.io/v1
 kind: Ingress
