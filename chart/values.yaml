@@ -38,7 +38,7 @@ login:
 # databaseSecret: secret created by hand, whose key "url" has the connection.
 services:
   web:
-    tag: v13
+    tag: v14
     port: 8080
     replicas: 2
     callers: [login]
@@ -47,7 +47,7 @@ services:
       limits: { memory: 64Mi }
 
   gateway:
-    tag: v4
+    tag: v5
     port: 8080
     adminPort: 9090
     replicas: 2
@@ -58,7 +58,7 @@ services:
     goMemory: 230MiB
 
   ledger:
-    tag: v8
+    tag: v9
     port: 8081
     adminPort: 9091
     replicas: 2
@@ -70,7 +70,7 @@ services:
     goMemory: 230MiB
 
   goals:
-    tag: v5
+    tag: v6
     port: 8082
     adminPort: 9092
     replicas: 2
@@ -82,7 +82,7 @@ services:
     goMemory: 230MiB
 
   reporting:
-    tag: v4
+    tag: v5
     port: 8083
     adminPort: 9093
     replicas: 2
