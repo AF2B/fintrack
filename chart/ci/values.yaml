@@ -1,0 +1,4 @@
+# What "make check" renders. Nothing here exists.
+host: fintrack.example.com
+imageRegistry: registry.example.com/fintrack
+monitoringNamespace: monitoring

@@ -38,6 +38,34 @@ There is no login: the address opens on this machine only. The data stays in the
 Docker volume `fintrack_data`, and `make stop` keeps it. `make backup` saves
 everything in a file, which the page Ajustes restores.
 
+## Run for several people
+
+The chart puts the platform in Kubernetes behind a Google login. Each person sees
+only what is theirs.
+
+1. Send the images: `make publish REGISTRY=registry.example.com/fintrack`.
+2. Create two PostgreSQL databases, one for the ledger and one for the goals.
+3. Create an OAuth client at Google with the return address
+   `https://<host>/oauth2/callback`.
+4. Create the secrets. They never go into a file of this repository:
+
+   | Secret | Keys |
+   |---|---|
+   | `fintrack-ledger-database` | `url` |
+   | `fintrack-goals-database` | `url` |
+   | `fintrack-login` | `client-id`, `client-secret`, `cookie-secret` (32 random characters), `emails` (who may sign in, one per line) |
+   | `fintrack-tls` | the certificate of the host |
+
+5. Install:
+
+   ```bash
+   helm upgrade --install fintrack chart --namespace fintrack \
+     --set host=fintrack.example.com --set imageRegistry=registry.example.com/fintrack
+   ```
+
+The network of the cluster **must enforce network policies**: without them, any
+pod can reach the gateway and claim to be anyone.
+
 ## Bring the data of an old version
 
 The old versions kept everything in the browser.
@@ -50,7 +78,7 @@ amount, were left out.
 
 ## Update
 
-Change the numbers in `versions`, then run `make install run test`. Every service
+Change the numbers in `versions` and in `chart/values.yaml`, then run `make install run test`. Every service
 applies its own migrations before it starts.
 
 ## Versions
