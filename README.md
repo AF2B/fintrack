@@ -11,7 +11,7 @@ between months. This repository runs the whole platform; each service has its ow
 | Compromissos | purchases in installments and entries that repeat every month |
 | Gráficos | the balance day by day, spending by category, income against expenses |
 | Metas | goals, with what to save each month, and a budget for each category |
-| Histórico | closed months and imported files, side by side |
+| Histórico | closed months and imported spreadsheets, of any bank or made by hand (`.xlsx`, `.xls`, `.csv`), side by side |
 | Ajustes | own categories, backup and restore |
 
 ## How it is built
