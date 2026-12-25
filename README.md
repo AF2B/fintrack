@@ -118,7 +118,7 @@ which the page Ajustes restores. `make` lists every target.
 ## Run for several people
 
 The chart puts the platform in Kubernetes behind a Google login. Each person sees
-only what is theirs.
+only what is theirs, or what is of their family.
 
 The pages of the login are in `chart/login`, with the brand. Before the login, only the
 fonts, the icons and the manifest of the site are open: they are the same for everyone.
@@ -133,9 +133,14 @@ fonts, the icons and the manifest of the site are open: they are the same for ev
    |---|---|
    | `fintrack-ledger-database` | `url` |
    | `fintrack-goals-database` | `url` |
-   | `fintrack-login` | `client-id`, `client-secret`, `cookie-secret` (32 random characters), `emails` (who may sign in, one per line) |
+   | `fintrack-login` | `client-id`, `client-secret`, `cookie-secret` (32 random characters), `emails` (who may sign in, one per line). Optional: `families` |
    | `fintrack-tls` | the certificate of the host |
    | `fintrack-sentry` | `dsn`. Optional: only with `--set sentrySecret=fintrack-sentry`, to report errors |
+
+   Each line of `families` is a family that shares the same data, as in
+   `ana@example.com, bia@example.com`. The first one is the holder: the others see the
+   data of the holder in place of their own, which stay kept. All of them must also be
+   in `emails`. After a change, run `kubectl rollout restart deployment/gateway`.
 
 5. Install:
 

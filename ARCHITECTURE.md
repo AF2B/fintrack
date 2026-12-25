@@ -19,6 +19,10 @@ A login proxy authenticates the person and sends the address in
 address, and sends only that to the services in `X-Owner-ID`. No service stores or
 logs the address.
 
+A family shares one owner. The list of families is a setting, `FAMILIES`, so only who
+runs the platform decides who sees what. Leaving a family brings back the data that
+the person had before.
+
 So each layer must be out of reach of whoever is not the layer before it. In the
 compose, networks do it; in Kubernetes, network policies.
 
@@ -34,6 +38,10 @@ point its own name at this machine and read the data.
 - A closed month does not change until a person opens it again.
 - An import and a restore write everything or nothing. The answer names every
   line to fix, and never repeats what is in it.
+- A receipt is told by its content, never by its name. All the receipts of an owner
+  have a limit, so that the backup of everything still fits in one request.
+- A transfer between accounts, such as the payment of a credit card, is neither income
+  nor expense.
 - A contribution to a goal carries an identifier: sending it again changes nothing.
 - An error has a stable `code`. The text that a person reads is in the site.
 
