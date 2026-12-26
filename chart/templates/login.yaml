@@ -57,6 +57,8 @@ spec:
             - --cookie-name=__Host-fintrack
             # The screens expect a refusal, not the page of the login.
             - --api-route=^/api/
+            # The query may hold what a person searched for. The site logs the rest.
+            - --request-logging=false
             - --custom-templates-dir=/etc/fintrack-pages
             # What the page of the login and the installation on a phone ask for.
             # It is the same for everyone.

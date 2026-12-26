@@ -30,6 +30,7 @@ expect /api/months/forecast starting_cents
 expect /api/accounts '\['
 expect /api/transfers '\['
 expect /api/transactions/upcoming expenses
+expect /api/transactions/prices basket
 expect "/api/budgets/$month" "$month"
 expect "/api/reports/months/$month" %PDF
 expect /api/reports/history %PDF
