@@ -11,7 +11,7 @@ between months. This repository runs the whole platform; each service has its ow
 | Compromissos | purchases in installments, entries that repeat every month, and the balance that the next 6 months end with |
 | Contas | what the bank, the wallet and any other account have today, and transfers between them; the statements of a credit card |
 | Gráficos | the balance day by day, spending by category, income against expenses |
-| Metas | goals, with what to save each month, and a budget for each category |
+| Metas | goals, with what to save each month and every contribution made, and a budget for each category |
 | Histórico | closed months and imported files, of any bank or made by hand (`.ofx`, `.xlsx`, `.xls`, `.ods`, `.csv`), month by month and year by year |
 | Ajustes | own categories, backup and restore |
 
