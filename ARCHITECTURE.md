@@ -7,6 +7,9 @@
 - **goals** owns goals and budget limits. What was spent comes from the ledger at
   the moment of the question, so the two never disagree.
 - **reporting** owns nothing: it asks the other two and draws a PDF.
+- **coupons** owns nothing: it opens the page of a fiscal coupon at the tax office and
+  returns the items. It is the only service that reaches the internet, and it never sees
+  who is asking beyond the owner. The ledger keeps the items.
 - **gateway** owns the identity of who asks. It also joins the parts of a backup.
 - **web** shows what the services answer. It never calculates money.
 
@@ -43,6 +46,8 @@ point its own name at this machine and read the data.
 - A transfer between accounts, such as the payment of a credit card, is neither income
   nor expense.
 - A contribution to a goal carries an identifier: sending it again changes nothing.
+- A fiscal coupon belongs to one entry. The page of the tax office may tell who bought it:
+  that is never returned, kept or logged.
 - An error has a stable `code`. The text that a person reads is in the site.
 
 ## A restore that touches two services
@@ -57,4 +62,5 @@ writes one after the other, and puts the first one back if the second one fails.
 | PostgreSQL per service | the data survives the browser and follows the person | everything in `localStorage`, as the old versions did |
 | The site and the API at one address | one login protects both, and no request crosses sites | two addresses with CORS |
 | `versions` pins every service | the platform is tested as a set | always the latest of each |
+| The reader of coupons is a service of its own | content from the internet stays away from the data, and only it needs a way out | the ledger opening pages |
 | The site is built before its image | the design system is private, and its credential stays out of the layers | installing inside the image |

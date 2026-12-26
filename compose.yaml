@@ -32,8 +32,9 @@ services:
       LEDGER_URL: http://ledger:8081
       GOALS_URL: http://goals:8082
       REPORTING_URL: http://reporting:8083
+      COUPONS_URL: http://coupons:8084
     networks: [front, services]
-    depends_on: [ledger, goals, reporting]
+    depends_on: [ledger, goals, reporting, coupons]
 
   ledger:
     <<: *hardened
@@ -91,6 +92,14 @@ services:
       GOALS_URL: http://goals:8082
     networks: [services]
 
+  # The only service that goes out: it opens the page of a coupon at the tax office.
+  coupons:
+    <<: *hardened
+    build: services/fintrack-coupons
+    image: fintrack-coupons:local
+    environment: *settings
+    networks: [services, internet]
+
   # The passwords are not secret: nothing outside the network "data" gets here.
   postgres:
     image: postgres:18-alpine
@@ -114,6 +123,7 @@ networks:
     internal: true
   data:
     internal: true
+  internet:
 
 volumes:
   data:

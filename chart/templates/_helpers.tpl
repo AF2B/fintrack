@@ -59,6 +59,8 @@ capabilities:
       optional: true
 - name: REPORTING_URL
   value: http://{{ include "fintrack.address" (dict "root" .root "name" "reporting") }}
+- name: COUPONS_URL
+  value: http://{{ include "fintrack.address" (dict "root" .root "name" "coupons") }}
 {{- end }}
 {{- if has .name (list "gateway" "reporting") }}
 - name: GOALS_URL

@@ -13,6 +13,8 @@ between months. This repository runs the whole platform; each service has its ow
 | Gráficos | the balance day by day, spending by category, income against expenses |
 | Metas | goals, with what to save each month and every contribution made, and a budget for each category |
 | Histórico | closed months and imported files, of any bank or made by hand (`.ofx`, `.xlsx`, `.xls`, `.ods`, `.csv`), month by month and year by year |
+| E se? | what a decision does to the next months before it is taken: a purchase, a new income, a recurring entry that ends or a plan paid ahead |
+| Preços | what goes up among the things the person buys, item by item, and where each one is cheaper |
 | Ajustes | own categories, backup and restore |
 
 ## How it is built
@@ -25,6 +27,8 @@ flowchart TD
   gateway -->|X-Owner-ID| ledger["ledger<br/>what moved"]
   gateway -->|X-Owner-ID| goals["goals<br/>what is planned"]
   gateway -->|X-Owner-ID| reporting["reporting<br/>PDF"]
+  gateway -->|fiscal coupon| coupons["coupons<br/>items of a purchase"]
+  coupons -->|public page| office["Tax office<br/>.gov.br"]
   goals -->|what was spent| ledger
   reporting -->|reads| ledger
   reporting -->|reads| goals
@@ -41,6 +45,7 @@ On one machine there is no login proxy: the person reaches `web` directly.
 | [fintrack-ledger](https://github.com/AF2B/fintrack-ledger) | entries, categories, installments, recurring entries and closed months |
 | [fintrack-goals](https://github.com/AF2B/fintrack-goals) | goals and monthly budgets |
 | [fintrack-reporting](https://github.com/AF2B/fintrack-reporting) | reports in PDF |
+| [fintrack-coupons](https://github.com/AF2B/fintrack-coupons) | store, day and items of a fiscal coupon |
 | [fintrack-domain](https://github.com/AF2B/fintrack-domain) | money, dates and categories that the services share |
 
 - **Services**: Go, PostgreSQL 18 with `pgx`, Cobra, Viper and logrus. Typst draws
