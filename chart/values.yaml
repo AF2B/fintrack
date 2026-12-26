@@ -59,7 +59,7 @@ services:
     goMemory: 460MiB
 
   ledger:
-    tag: v61
+    tag: v62
     port: 8081
     adminPort: 9091
     replicas: 2
