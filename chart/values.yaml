@@ -39,7 +39,7 @@ login:
 # databaseSecret: secret created by hand, whose key "url" has the connection.
 services:
   web:
-    tag: v60
+    tag: v61
     port: 8080
     replicas: 2
     callers: [login]
@@ -59,7 +59,7 @@ services:
     goMemory: 460MiB
 
   ledger:
-    tag: v49
+    tag: v50
     port: 8081
     adminPort: 9091
     replicas: 2
