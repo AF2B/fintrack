@@ -8,9 +8,9 @@ timeZone: America/Sao_Paulo
 
 ingress:
   className: nginx
-  # A restore sends up to 32 MB, and nginx refuses more than 1 MB on its own.
+  # A restore sends up to 64 MB, and nginx refuses more than 1 MB on its own.
   annotations:
-    nginx.ingress.kubernetes.io/proxy-body-size: 32m
+    nginx.ingress.kubernetes.io/proxy-body-size: 64m
   # Secret with the certificate of the host.
   tlsSecret: fintrack-tls
 
@@ -55,8 +55,8 @@ services:
     callers: [web]
     resources:
       requests: { cpu: 25m, memory: 64Mi }
-      limits: { memory: 256Mi }
-    goMemory: 230MiB
+      limits: { memory: 512Mi }
+    goMemory: 460MiB
 
   ledger:
     tag: v37
@@ -65,10 +65,11 @@ services:
     replicas: 2
     callers: [gateway, goals, reporting]
     databaseSecret: fintrack-ledger-database
+    # A restore of 55 MB, with the largest receipts, takes 480 MB for a moment.
     resources:
       requests: { cpu: 50m, memory: 64Mi }
-      limits: { memory: 256Mi }
-    goMemory: 230MiB
+      limits: { memory: 512Mi }
+    goMemory: 460MiB
 
   goals:
     tag: v13
