@@ -12,14 +12,27 @@
     <header>
       <a class="brand" href="/">BORBA<span class="mark">.</span></a>
     </header>
-    <main>
-      <p class="label">Controle financeiro pessoal</p>
-      <h1>FinTrack</h1>
-      <p>Entre com a sua conta do Google. O FinTrack recebe só o seu e-mail, para saber quais dados são seus.</p>
-      <form method="GET" action="{{.ProxyPrefix}}/start">
-        <input type="hidden" name="rd" value="{{.Redirect}}" />
-        <button type="submit">Entrar com o Google</button>
-      </form>
-    </main>
+    <div class="page">
+      <main>
+        <p class="label">Controle financeiro pessoal</p>
+        <h1>FinTrack</h1>
+        <p>Entre com a sua conta do Google. O FinTrack recebe só o seu e-mail, para saber quais dados são seus.</p>
+        <form method="GET" action="{{.ProxyPrefix}}/start">
+          <input type="hidden" name="rd" value="{{.Redirect}}" />
+          <button type="submit">Entrar com o Google</button>
+        </form>
+      </main>
+      <aside class="picture" aria-hidden="true">
+        <div class="balance">
+          <p class="label">Exemplo · Saldo no fim do mês</p>
+          <strong>R$ 12.480,00</strong>
+          <span>+R$ 1.350,00 desde o mês passado</span>
+        </div>
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+          <polygon class="area" points="0,100 0,84 9,79 18,83 27,66 36,60 45,68 54,49 63,44 72,31 81,37 90,20 100,9 100,100" />
+          <polyline class="line" points="0,84 9,79 18,83 27,66 36,60 45,68 54,49 63,44 72,31 81,37 90,20 100,9" />
+        </svg>
+      </aside>
+    </div>
   </body>
 </html>
