@@ -2,6 +2,6 @@ apiVersion: v2
 name: fintrack
 description: Personal finance, for the people who can sign in.
 type: application
-version: 33.0.0
-appVersion: v33
+version: 34.0.0
+appVersion: v34
 kubeVersion: ">=1.30.0-0"
