@@ -3,6 +3,17 @@
 Personal finance: entries, installments, budgets, goals and the comparison
 between months. This repository runs the whole platform; each service has its own.
 
+[![CI](https://github.com/AF2B/fintrack/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/AF2B/fintrack/actions/workflows/ci.yml)
+[![Version](https://img.shields.io/github/v/tag/AF2B/fintrack?label=version)](https://github.com/AF2B/fintrack/tags)
+
+- [What a person does with it](#what-a-person-does-with-it)
+- [How it is built](#how-it-is-built)
+- [Run on one machine](#run-on-one-machine)
+- [Run for several people](#run-for-several-people)
+- [Bring the data of an old version](#bring-the-data-of-an-old-version)
+- [Update](#update)
+- [Versions](#versions)
+
 ## What a person does with it
 
 | Page | What it is for |
@@ -42,7 +53,7 @@ On one machine there is no login proxy: the person reaches `web` directly.
 |---|---|
 | [fintrack-web](https://github.com/AF2B/fintrack-web) | the screens, and the address that a person opens |
 | [fintrack-gateway](https://github.com/AF2B/fintrack-gateway) | who is asking, the way to each service, backup and restore |
-| [fintrack-ledger](https://github.com/AF2B/fintrack-ledger) | entries, categories, installments, recurring entries and closed months |
+| [fintrack-ledger](https://github.com/AF2B/fintrack-ledger) | entries, accounts and credit cards, categories, installments, recurring entries, closed months, prices and the simulation of decisions |
 | [fintrack-goals](https://github.com/AF2B/fintrack-goals) | goals and monthly budgets |
 | [fintrack-reporting](https://github.com/AF2B/fintrack-reporting) | reports in PDF |
 | [fintrack-coupons](https://github.com/AF2B/fintrack-coupons) | store, day and items of a fiscal coupon |
@@ -132,7 +143,8 @@ fonts, the icons and the manifest of the site are open: they are the same for ev
 2. Create two PostgreSQL databases, one for the ledger and one for the goals.
 3. Create an OAuth client at Google with the return address
    `https://<host>/oauth2/callback`.
-4. Create the secrets. They never go into a file of this repository:
+4. Create the secrets, in the namespace `fintrack`. They never go into a file of this
+   repository:
 
    | Secret | Keys |
    |---|---|
@@ -145,7 +157,8 @@ fonts, the icons and the manifest of the site are open: they are the same for ev
    Each line of `families` is a family that shares the same data, as in
    `ana@example.com, bia@example.com`. The first one is the holder: the others see the
    data of the holder in place of their own, which stay kept. All of them must also be
-   in `emails`. After a change, run `kubectl rollout restart deployment/gateway`.
+   in `emails`. After a change, run
+   `kubectl --namespace fintrack rollout restart deployment/gateway`.
 
 5. Install:
 

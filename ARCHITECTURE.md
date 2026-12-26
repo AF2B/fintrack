@@ -13,7 +13,8 @@
 - **gateway** owns the identity of who asks. It also joins the parts of a backup.
 - **web** shows what the services answer. It never calculates money.
 
-Each service has its own database and its own user in it.
+The ledger and the goals have a database each, with a user of its own. The other
+services keep nothing.
 
 ## Identity
 
