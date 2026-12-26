@@ -12,7 +12,7 @@ readonly directory="$2"
 readonly origin="${FINTRACK_ORIGIN:-https://github.com/AF2B}"
 
 mkdir -p "$directory"
-while read -r name version; do
+while read -r name version || [[ -n "$name" ]]; do
   target="$directory/$name"
   if [[ ! -d "$target/.git" ]]; then
     git clone --quiet "$origin/$name.git" "$target"
