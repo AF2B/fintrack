@@ -7,7 +7,7 @@ set -euo pipefail
 readonly versions_file="$1"
 readonly registry="$2"
 
-while read -r name version; do
+while read -r name version || [[ -n "$name" ]]; do
   docker tag "$name:local" "$registry/$name:$version"
   docker push --quiet "$registry/$name:$version"
 done < "$versions_file"
