@@ -1,2 +1,8 @@
-/services/
+/dist/
+/dist-newstyle/
+/site/*.tar.gz
+/site/*.part
+/cabal.project.freeze
+/cabal.project.local
 /backups/
+/services/

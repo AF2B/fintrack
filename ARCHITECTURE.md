@@ -10,8 +10,9 @@
 - **coupons** owns nothing: it opens the page of a fiscal coupon at the tax office and
   returns the items. It is the only service that reaches the internet, and it never sees
   who is asking beyond the owner. The ledger keeps the items.
-- **gateway** owns the identity of who asks. It also joins the parts of a backup.
-- **web** shows what the services answer. It never calculates money.
+- **gateway** owns the identity of who asks. It also joins the parts of a backup, and
+  hands the site to the browser.
+- **the site** shows what the services answer. It never calculates money.
 
 The ledger and the goals have a database each, with a user of its own. The other
 services keep nothing.
@@ -62,6 +63,9 @@ writes one after the other, and puts the first one back if the second one fails.
 |---|---|---|
 | PostgreSQL per service | the data survives the browser and follows the person | everything in `localStorage`, as the old versions did |
 | The site and the API at one address | one login protects both, and no request crosses sites | two addresses with CORS |
-| `versions` pins every service | the platform is tested as a set | always the latest of each |
+| One program with every service | one file to download, one version to know and one image to update | an image and a version for each |
+| Each service still runs apart | the reader of the internet never shares a process with the data, and each one has its own limits | one process for all |
+| `cabal.project` and `site/version` pin every part | the platform is tested as a set | always the latest of each |
+| The gateway hands out the site | one process less between a person and the data, and the rules of the browser have tests | nginx in front of it |
 | The reader of coupons is a service of its own | content from the internet stays away from the data, and only it needs a way out | the ledger opening pages |
-| The site is built before its image | the design system is private, and its credential stays out of the layers | installing inside the image |
+| The site comes built, from its own release | the design system is private, and no pipeline needs its credential | building it again here |

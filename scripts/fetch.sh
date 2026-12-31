@@ -1,27 +1,20 @@
 #!/usr/bin/env bash
-# Brings every service, in the version that this platform was tested with.
+# Brings the program of a version, checked against the digest published with it.
 #
-#   fetch.sh <versions file> <directory>
-#
-# The first run clones. Another one only moves to the pinned version, and stops
-# at a repository with changes that were not committed.
+#   fetch.sh <version> <directory>
 set -euo pipefail
 
-readonly versions_file="$1"
+readonly version="$1"
 readonly directory="$2"
-readonly origin="${FINTRACK_ORIGIN:-https://github.com/AF2B}"
+readonly name="fintrack-$version-linux-x86_64.tar.gz"
+readonly release="https://github.com/AF2B/fintrack/releases/download/$version"
 
 mkdir -p "$directory"
-while read -r name version || [[ -n "$name" ]]; do
-  target="$directory/$name"
-  if [[ ! -d "$target/.git" ]]; then
-    git clone --quiet "$origin/$name.git" "$target"
-  fi
-  if [[ -n "$(git -C "$target" status --porcelain)" ]]; then
-    echo "$target has changes that were not committed" >&2
-    exit 1
-  fi
-  git -C "$target" fetch --quiet --tags origin
-  git -C "$target" checkout --quiet --detach "$version"
-  echo "$name $version"
-done < "$versions_file"
+if ! curl --fail --silent --show-error --location --retry 3 --output-dir dist \
+  --remote-name "$release/$name" --remote-name "$release/$name.sha256"; then
+  echo "$version has no program to download. Build it with: make binary" >&2
+  exit 1
+fi
+(cd dist && sha256sum --check --quiet "$name.sha256")
+tar --extract --gzip --strip-components=1 --file "dist/$name" --directory "$directory"
+echo "$directory"

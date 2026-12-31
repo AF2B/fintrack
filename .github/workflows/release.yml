@@ -1,0 +1,56 @@
+name: Release
+
+# Builds the program with the whole platform, asks every service for something, and only
+# then publishes it. It runs for a tag, and for nothing else.
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  binary:
+    name: Build and try the program
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Refuse a tag that is not the version of the program
+        run: test "$(make --silent version)" = "$GITHUB_REF_NAME"
+      - run: make binary
+      - run: make run
+      - run: make smoke
+      - if: failure()
+        run: docker compose logs
+      - run: make package
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: program
+          path: dist/*.tar.gz*
+          if-no-files-found: error
+
+  # Apart from the build, so that nothing that compiles can write to the repository.
+  publish:
+    name: Publish
+    needs: binary
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: program
+      - uses: softprops/action-gh-release@4b16ca36ffa01f3b44351ceb81325d21f48602d5 # v3.1.1
+        with:
+          files: fintrack-*
+          generate_release_notes: true
+          fail_on_unmatched_files: true

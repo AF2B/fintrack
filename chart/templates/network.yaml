@@ -39,7 +39,7 @@ spec:
         {{- end }}
       ports:
         - port: http
-    {{- if and $.Values.monitoringNamespace $service.adminPort }}
+    {{- if $.Values.monitoringNamespace }}
     - from:
         - namespaceSelector:
             matchLabels:

@@ -1,19 +1,17 @@
 #!/usr/bin/env bash
-# Checks the chart, and that it asks for the versions tested together.
+# Checks the chart, and that it asks for the version of this repository.
 #
-#   check-chart.sh <versions file> <chart>
+#   check-chart.sh <version> <chart>
 set -euo pipefail
 
-readonly versions_file="$1"
+readonly version="$1"
 readonly chart="$2"
 
 helm lint --quiet --strict "$chart" --values "$chart/ci/values.yaml"
 rendered="$(helm template fintrack "$chart" --values "$chart/ci/values.yaml")"
 
-while read -r name version || [[ -n "$name" ]]; do
-  # Up to the end of the version: v4 is not v46.
-  if ! grep --quiet --extended-regexp -- "/$name:$version([@\"[:space:]]|$)" <<< "$rendered"; then
-    echo "the chart does not use $name $version" >&2
-    exit 1
-  fi
-done < "$versions_file"
+# Up to the end of the version: v5 is not v54.
+if ! grep --quiet --extended-regexp -- "/fintrack:$version([\"[:space:]]|$)" <<< "$rendered"; then
+  echo "the chart does not use $version: change appVersion in $chart/Chart.yaml" >&2
+  exit 1
+fi

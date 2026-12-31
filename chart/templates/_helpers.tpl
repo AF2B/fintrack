@@ -28,16 +28,13 @@ capabilities:
 {{/* Environment of a service. */}}
 {{- define "fintrack.environment" -}}
 {{- $service := index .root.Values.services .name -}}
-{{- if eq .name "web" }}
-- name: GATEWAY_ADDRESS
-  value: {{ include "fintrack.address" (dict "root" .root "name" "gateway") }}
-{{- else }}
+
 - name: TIME_ZONE
   value: {{ .root.Values.timeZone | quote }}
 - name: ENVIRONMENT
   value: production
-- name: GOMEMLIMIT
-  value: {{ $service.goMemory | quote }}
+- name: GHCRTS
+  value: {{ printf "-M%s" $service.heap | quote }}
 - name: ADMIN_ADDRESS
   value: {{ printf ":%v" $service.adminPort | quote }}
 {{- with .root.Values.sentrySecret }}
@@ -46,7 +43,6 @@ capabilities:
     secretKeyRef:
       name: {{ . }}
       key: dsn
-{{- end }}
 {{- end }}
 {{- if eq .name "gateway" }}
 - name: IDENTITY_MODE
