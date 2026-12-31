@@ -1,6 +1,6 @@
 cabal-version:      3.0
 name:               fintrack
-version:            54
+version:            55
 synopsis:           The whole of FinTrack in one program
 license:            MIT
 license-file:       LICENSE

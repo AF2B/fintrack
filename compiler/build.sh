@@ -4,8 +4,10 @@ set -euo pipefail
 
 readonly options=(--builddir=/build --enable-executable-static --flags=static)
 
+# The code is read-only, and even this command writes where it runs.
+(cd /tmp && cabal update)
+
 cd /source
-cabal update
 cabal build exe:fintrack "${options[@]}"
 install --strip "$(cabal list-bin exe:fintrack "${options[@]}")" /output/fintrack
 

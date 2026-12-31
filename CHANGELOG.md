@@ -2,6 +2,10 @@
 
 What each version brought. The newest one comes first.
 
+## v55 (2026-12-31)
+
+- The program of a version is attached to its release: v54 has none, because its build failed
+
 ## v54 (2026-12-31)
 
 - The whole platform is one program for any Linux, with the site inside, ready to download from the release
