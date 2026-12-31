@@ -6,7 +6,7 @@ What each version brought. The newest one comes first.
 
 - A file above the limit is always answered with its reason: before, the connection could break and the person saw a network error
 - A restart of the database is not noticed by who uses the application
-- A restore takes a fraction of the memory: a file of 60 MB used 1.7 GB, and stopped the gateway of a cluster
+- A restore takes a third of the memory: a file of 55 MB used 790 MB, more than the gateway has in a cluster, and now uses 267 MB
 - A backup is never delivered when the answer of a service was cut
 - A program that cannot start tells the reason in one line
 
