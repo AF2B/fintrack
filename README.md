@@ -1,9 +1,13 @@
 # FinTrack
 
 Personal finance: entries, installments, budgets, goals and the comparison
-between months. This repository runs the whole platform; each service has its own.
+between months. This repository makes one program out of every service, and runs it.
 
-[![CI](https://github.com/AF2B/fintrack/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/AF2B/fintrack/actions/workflows/ci.yml)
+[![Quality](https://github.com/AF2B/fintrack/actions/workflows/quality.yml/badge.svg?branch=main)](https://github.com/AF2B/fintrack/actions/workflows/quality.yml)
+[![Tests](https://github.com/AF2B/fintrack/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/AF2B/fintrack/actions/workflows/test.yml)
+[![Documentation](https://github.com/AF2B/fintrack/actions/workflows/docs.yml/badge.svg?branch=main)](https://github.com/AF2B/fintrack/actions/workflows/docs.yml)
+[![Security](https://github.com/AF2B/fintrack/actions/workflows/security.yml/badge.svg?branch=main)](https://github.com/AF2B/fintrack/actions/workflows/security.yml)
+[![Deployment](https://github.com/AF2B/fintrack/actions/workflows/deployment.yml/badge.svg?branch=main)](https://github.com/AF2B/fintrack/actions/workflows/deployment.yml)
 [![Version](https://img.shields.io/github/v/tag/AF2B/fintrack?label=version)](https://github.com/AF2B/fintrack/tags)
 
 - [What a person does with it](#what-a-person-does-with-it)
@@ -12,6 +16,7 @@ between months. This repository runs the whole platform; each service has its ow
 - [Run for several people](#run-for-several-people)
 - [Bring the data of an old version](#bring-the-data-of-an-old-version)
 - [Update](#update)
+- [Change it](#change-it)
 - [Versions](#versions)
 
 ## What a person does with it
@@ -33,8 +38,7 @@ between months. This repository runs the whole platform; each service has its ow
 ```mermaid
 flowchart TD
   person([Person]) --> login["Login proxy<br/>only for several people"]
-  login -->|X-Forwarded-Email| web["web<br/>site and nginx"]
-  web -->|/api| gateway["gateway<br/>who is asking"]
+  login -->|X-Forwarded-Email| gateway["gateway<br/>the site, and who is asking"]
   gateway -->|X-Owner-ID| ledger["ledger<br/>what moved"]
   gateway -->|X-Owner-ID| goals["goals<br/>what is planned"]
   gateway -->|X-Owner-ID| reporting["reporting<br/>PDF"]
@@ -47,24 +51,26 @@ flowchart TD
   goals --> goalsdb[("PostgreSQL<br/>goals")]
 ```
 
-On one machine there is no login proxy: the person reaches `web` directly.
+On one machine there is no login proxy: the person reaches `gateway` directly.
+
+Every box with a name of its own is the same program with another command, such as
+`fintrack ledger serve`. Each one runs apart, with its own limits and its own way out.
 
 | Repository | What it does |
 |---|---|
-| [fintrack-web](https://github.com/AF2B/fintrack-web) | the screens, and the address that a person opens |
-| [fintrack-gateway](https://github.com/AF2B/fintrack-gateway) | who is asking, the way to each service, backup and restore |
+| [fintrack-web](https://github.com/AF2B/fintrack-web) | the screens. The program carries them inside |
+| [fintrack-gateway](https://github.com/AF2B/fintrack-gateway) | the address that a person opens, who is asking, the way to each service, backup and restore |
 | [fintrack-ledger](https://github.com/AF2B/fintrack-ledger) | entries, accounts and credit cards, categories, installments, recurring entries, closed months, prices and the simulation of decisions |
 | [fintrack-goals](https://github.com/AF2B/fintrack-goals) | goals and monthly budgets |
 | [fintrack-reporting](https://github.com/AF2B/fintrack-reporting) | reports in PDF |
 | [fintrack-coupons](https://github.com/AF2B/fintrack-coupons) | store, day and items of a fiscal coupon |
 | [fintrack-domain](https://github.com/AF2B/fintrack-domain) | money, dates and categories that the services share |
 
-- **Services**: Go, PostgreSQL 18 with `pgx`, Cobra, Viper and logrus. Typst draws
-  the PDF.
-- **Site**: React 18 and TypeScript, with Vite, TanStack Router, TanStack Query,
-  Zustand and CSS Modules, in the Borba Design System.
-- **Operation**: Docker Compose on one machine, Helm on Kubernetes, metrics for
-  Prometheus and error reports to Sentry.
+- **Services**: Haskell with GHC 9.12, Servant on Warp, and PostgreSQL 18 with `hasql`.
+  Typst draws the PDF.
+- **Site**: PureScript with Halogen, and plain CSS, in the Borba Design System.
+- **Operation**: one program for any Linux, Docker Compose on one machine, Helm on
+  Kubernetes, metrics for Prometheus and error reports to Sentry.
 
 [ARCHITECTURE.md](ARCHITECTURE.md) explains who owns what, the rules that hold
 everywhere and why each decision was taken.
@@ -78,12 +84,10 @@ that knows the address of the person.
 %%{init: {"sequence": {"actorMargin": 15, "width": 120, "mirrorActors": false}}}%%
 sequenceDiagram
   actor P as Person
-  participant W as web
   participant G as gateway
   participant O as goals
   participant L as ledger
-  P->>W: GET /api/budgets/2026-12
-  W->>G: GET /budgets/2026-12
+  P->>G: GET /api/budgets/2026-12
   G->>G: finds the owner,<br/>drops cookies and address
   G->>O: X-Owner-ID, X-Request-ID
   par at the same time
@@ -117,13 +121,12 @@ flowchart TD
 
 ## Run on one machine
 
-It needs Docker, Node and pnpm, and read access to the private repository of the
-design system.
+It needs Docker. The program comes ready from the
+[releases](https://github.com/AF2B/fintrack/releases), and its digest is checked.
 
 ```bash
-make install   # brings the versions in the file "versions" and builds the images
 make run       # http://localhost:8000
-make test      # asks every service for something
+make smoke     # asks every service for something
 ```
 
 There is no login: the address opens on this machine only, and gives the data only
@@ -139,7 +142,7 @@ only what is theirs, or what is of their family.
 The pages of the login are in `chart/login`, with the brand. Before the login, only the
 fonts, the icons and the manifest of the site are open: they are the same for everyone.
 
-1. Send the images: `make publish REGISTRY=registry.example.com/fintrack`.
+1. Send the image: `make publish REGISTRY=registry.example.com/fintrack`.
 2. Create two PostgreSQL databases, one for the ledger and one for the goals.
 3. Create an OAuth client at Google with the return address
    `https://<host>/oauth2/callback`.
@@ -188,13 +191,32 @@ amount, were left out.
 
 1. Save a backup with `make backup`.
 2. Bring the new version of this repository: `git pull`.
-3. Run `make install run test`. Every service applies its own migrations before it
-   starts, and the data stays.
+3. Run `make run smoke`. The ledger and the goals apply their own migrations before they
+   start, and the data stays.
 
-To publish a new version of a service, change its number in `versions` and in
-`chart/values.yaml`: `make check` refuses the two when they differ.
+## Change it
+
+It needs GHC 9.12.4 and cabal, both from [GHCup](https://www.haskell.org/ghcup/), with
+`fourmolu` and `hlint`.
+
+```bash
+make install   # brings the site and builds the dependencies
+make test
+make check     # what a change must pass before a push
+```
+
+The program is made of the services that `cabal.project` pins and of the site that
+`site/version` pins, with its digest. To bring a new version of one of them, change its
+number there. To publish the platform:
+
+1. Raise `version` in `fintrack.cabal` and both versions in `chart/Chart.yaml`:
+   `make check` refuses them when they differ.
+2. Merge, and push a tag with the same number, such as `v54`.
+
+The tag starts the pipeline `release`, and nothing else does. It builds the program, runs
+the whole platform with it, asks every service for something, and only then publishes it.
 
 ## Versions
 
-Tags are `v1`, `v2`, `v3`... Each one is a set of services tested together, and the
-file `versions` says which.
+Tags are `v1`, `v2`, `v3`... Each one is a set of services tested together.
+[CHANGELOG.md](CHANGELOG.md) says what each one brought.

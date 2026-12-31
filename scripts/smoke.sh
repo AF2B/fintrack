@@ -21,8 +21,8 @@ months="$(curl --fail --silent --retry "$attempts" --retry-delay 1 --retry-all-e
 month="${months#*\"current\":\"}"
 month="${month%%\"*}"
 
-expect / '<div id="root">'
-expect /historico '<div id="root">'
+expect / '<title>FinTrack</title>'
+expect /historico '<title>FinTrack</title>'
 expect /api/session email
 expect "/api/transactions?month=$month" summary
 expect /api/goals summary

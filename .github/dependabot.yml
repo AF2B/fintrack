@@ -17,3 +17,10 @@ updates:
       interval: weekly
     commit-message:
       prefix: build
+
+  - package-ecosystem: docker
+    directories: [/, /compiler]
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: build

@@ -1,9 +1,13 @@
 # FinTrack for one person, on one machine. Nothing here has a login: only the
-# site has a port, and it is open to this machine only.
+# gateway has a port, and it is open to this machine only.
 name: fintrack
 
-x-hardened: &hardened
+# Every service is the same program, with a command of its own.
+x-program: &program
+  image: fintrack:local
+  pull_policy: never
   read_only: true
+  tmpfs: [/tmp]
   cap_drop: [ALL]
   security_opt: ["no-new-privileges:true"]
   restart: unless-stopped
@@ -12,20 +16,10 @@ x-settings: &settings
   TIME_ZONE: ${TIME_ZONE:-America/Sao_Paulo}
 
 services:
-  web:
-    <<: *hardened
-    image: fintrack-web:local
-    pull_policy: never
-    tmpfs: [/tmp]
-    ports:
-      - "127.0.0.1:${PORT:-8000}:8080"
-    networks: [front]
-    depends_on: [gateway]
-
+  # The site and the API, at one address.
   gateway:
-    <<: *hardened
-    build: services/fintrack-gateway
-    image: fintrack-gateway:local
+    <<: *program
+    command: [gateway, serve]
     environment:
       <<: *settings
       IDENTITY_MODE: single
@@ -33,13 +27,14 @@ services:
       GOALS_URL: http://goals:8082
       REPORTING_URL: http://reporting:8083
       COUPONS_URL: http://coupons:8084
+    ports:
+      - "127.0.0.1:${PORT:-8000}:8080"
     networks: [front, services]
     depends_on: [ledger, goals, reporting, coupons]
 
   ledger:
-    <<: *hardened
-    build: services/fintrack-ledger
-    image: fintrack-ledger:local
+    <<: *program
+    command: [ledger, serve]
     environment: &ledger
       <<: *settings
       DATABASE_URL: postgres://ledger:ledger@postgres:5432/ledger?sslmode=disable
@@ -48,20 +43,17 @@ services:
       ledger-migrate: { condition: service_completed_successfully }
 
   ledger-migrate:
-    <<: *hardened
-    image: fintrack-ledger:local
-    pull_policy: never
+    <<: *program
+    command: [ledger, migrate]
     restart: "no"
-    command: [migrate]
     environment: *ledger
     networks: [data]
     depends_on:
       postgres: { condition: service_healthy }
 
   goals:
-    <<: *hardened
-    build: services/fintrack-goals
-    image: fintrack-goals:local
+    <<: *program
+    command: [goals, serve]
     environment: &goals
       <<: *settings
       DATABASE_URL: postgres://goals:goals@postgres:5432/goals?sslmode=disable
@@ -71,21 +63,17 @@ services:
       goals-migrate: { condition: service_completed_successfully }
 
   goals-migrate:
-    <<: *hardened
-    image: fintrack-goals:local
-    pull_policy: never
+    <<: *program
+    command: [goals, migrate]
     restart: "no"
-    command: [migrate]
     environment: *goals
     networks: [data]
     depends_on:
       postgres: { condition: service_healthy }
 
   reporting:
-    <<: *hardened
-    build: services/fintrack-reporting
-    image: fintrack-reporting:local
-    tmpfs: [/tmp]
+    <<: *program
+    command: [reporting, serve]
     environment:
       <<: *settings
       LEDGER_URL: http://ledger:8081
@@ -94,9 +82,8 @@ services:
 
   # The only service that goes out: it opens the page of a coupon at the tax office.
   coupons:
-    <<: *hardened
-    build: services/fintrack-coupons
-    image: fintrack-coupons:local
+    <<: *program
+    command: [coupons, serve]
     environment: *settings
     networks: [services, internet]
 
