@@ -1,0 +1,30 @@
+name: PureScript
+
+# Runs targets of a repository in PureScript.
+
+on:
+  workflow_call:
+    inputs:
+      name:
+        description: What the targets check.
+        type: string
+        required: true
+      targets:
+        description: The targets of make, in order.
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: ${{ inputs.name }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: AF2B/fintrack/.github/actions/purescript@main
+      - run: make ${{ inputs.targets }}

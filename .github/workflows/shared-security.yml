@@ -38,4 +38,6 @@ jobs:
         uses: AF2B/fintrack/.github/actions/haskell@main
         with:
           dependencies: "false"
+      - if: inputs.dependencies == 'purescript'
+        uses: AF2B/fintrack/.github/actions/purescript@main
       - run: make audit
