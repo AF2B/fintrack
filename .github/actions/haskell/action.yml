@@ -5,6 +5,9 @@ inputs:
   compiler:
     description: Whether to install the compiler, the libraries of the system and the cache of dependencies.
     default: "true"
+  dependencies:
+    description: Whether to build the dependencies of the repository, or to bring them from another run.
+    default: "true"
 
 runs:
   using: composite
@@ -46,10 +49,26 @@ runs:
         sudo apt-get update --quiet=2
         sudo apt-get install --yes --quiet=2 --no-install-recommends libpq-dev pkg-config
 
-    - name: Keep the dependencies between runs
-      if: inputs.compiler == 'true'
-      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+    - name: Bring the dependencies of another run
+      id: dependencies
+      if: inputs.compiler == 'true' && inputs.dependencies == 'true'
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: ${{ steps.compiler.outputs.cabal-store }}
         key: cabal-${{ runner.os }}-9.12.4-${{ hashFiles('cabal.project', '**/*.cabal') }}
         restore-keys: cabal-${{ runner.os }}-9.12.4-
+
+    - name: Build the dependencies that are missing
+      if: inputs.compiler == 'true' && inputs.dependencies == 'true'
+      shell: bash
+      run: make install
+
+    # Right after the build, so that a test that fails does not cost it again.
+    - name: Keep the dependencies for the next runs
+      if: >-
+        inputs.compiler == 'true' && inputs.dependencies == 'true'
+        && steps.dependencies.outputs.cache-hit != 'true'
+      uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ${{ steps.compiler.outputs.cabal-store }}
+        key: ${{ steps.dependencies.outputs.cache-primary-key }}
