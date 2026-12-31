@@ -1,0 +1,55 @@
+name: Haskell
+description: Prepares a runner for the services, with the versions that every one of them uses.
+
+inputs:
+  compiler:
+    description: Whether to install the compiler, the libraries of the system and the cache of dependencies.
+    default: "true"
+
+runs:
+  using: composite
+  steps:
+    - name: Install the formatter and the linter
+      shell: bash
+      env:
+        FOURMOLU_URL: https://github.com/fourmolu/fourmolu/releases/download/v0.21.0.0/fourmolu-0.21.0.0-linux-x86_64.zip
+        FOURMOLU_SHA256: aadf6931653df7b96f52014cf8eb4285a3e8778cd0b531499fc3ee013e1e00c7
+        HLINT_URL: https://github.com/ndmitchell/hlint/releases/download/v3.10/hlint-3.10-x86_64-linux.tar.gz
+        HLINT_SHA256: ccabc8802a58154699a3583b8dddc5ea2e6d65753a62c45c0e80088ebb16b42b
+      run: |
+        set -euo pipefail
+        tools="$RUNNER_TEMP/tools"
+        mkdir -p "$tools/bin"
+        cd "$tools"
+        curl --fail --silent --show-error --location --output fourmolu.zip "$FOURMOLU_URL"
+        curl --fail --silent --show-error --location --output hlint.tar.gz "$HLINT_URL"
+        sha256sum --check <<< "$FOURMOLU_SHA256  fourmolu.zip"
+        sha256sum --check <<< "$HLINT_SHA256  hlint.tar.gz"
+        unzip -q fourmolu.zip -d fourmolu
+        tar --extract --gzip --file hlint.tar.gz
+        install "$(find fourmolu -name fourmolu -type f)" bin/fourmolu
+        ln -s "$tools/hlint-3.10/hlint" bin/hlint
+        echo "$tools/bin" >> "$GITHUB_PATH"
+
+    - name: Install the compiler
+      id: compiler
+      if: inputs.compiler == 'true'
+      uses: haskell-actions/setup@9f3ac506801e8cf9661c4418b85eac599d33e426 # v2.13.1
+      with:
+        ghc-version: "9.12.4"
+        cabal-version: "3.16"
+
+    - name: Install the library of PostgreSQL
+      if: inputs.compiler == 'true'
+      shell: bash
+      run: |
+        sudo apt-get update --quiet=2
+        sudo apt-get install --yes --quiet=2 --no-install-recommends libpq-dev pkg-config
+
+    - name: Keep the dependencies between runs
+      if: inputs.compiler == 'true'
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ${{ steps.compiler.outputs.cabal-store }}
+        key: cabal-${{ runner.os }}-9.12.4-${{ hashFiles('cabal.project', '**/*.cabal') }}
+        restore-keys: cabal-${{ runner.os }}-9.12.4-
