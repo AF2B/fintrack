@@ -1,6 +1,6 @@
 cabal-version:      3.0
 name:               fintrack
-version:            55
+version:            56
 synopsis:           The whole of FinTrack in one program
 license:            MIT
 license-file:       LICENSE
@@ -54,16 +54,17 @@ executable fintrack
   autogen-modules:  Paths_fintrack
   other-extensions: TemplateHaskell
   ghc-options:      -threaded -rtsopts "-with-rtsopts=-N -T -K256m"
+  -- The version of each service is its tag in cabal.project, and nowhere else.
   build-depends:
     , bytestring          ^>=0.12
     , file-embed          ^>=0.0.16
     , fintrack
-    , fintrack-coupons    ==5.*
-    , fintrack-gateway    ==15.*
-    , fintrack-goals      ==21.*
-    , fintrack-ledger     ==68.*
-    , fintrack-reporting  ==9.*
-    , fintrack-service    ^>=10.0
+    , fintrack-coupons
+    , fintrack-gateway
+    , fintrack-goals
+    , fintrack-ledger
+    , fintrack-reporting
+    , fintrack-service    ^>=12.0
     , text                ^>=2.1
 
   if flag(static)

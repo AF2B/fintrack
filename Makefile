@@ -95,7 +95,7 @@ format-check: ## Fail when a file is not formatted
 	fourmolu --mode check $(SOURCES)
 
 docs: $(SITE) ## Build the reference, failing when a public name has no documentation
-	cabal haddock lib:fintrack --haddock-options=--optghc=-Werror 2>&1 | tee /tmp/$(notdir $(CURDIR))-docs.log
+	cabal haddock lib:fintrack --disable-documentation --haddock-options=--optghc=-Werror 2>&1 | tee /tmp/$(notdir $(CURDIR))-docs.log
 	@! grep --extended-regexp 'Missing documentation|^ +[0-9]{1,2}% .* in ' /tmp/$(notdir $(CURDIR))-docs.log
 
 audit: $(SITE) ## Look for known vulnerabilities in the dependencies
