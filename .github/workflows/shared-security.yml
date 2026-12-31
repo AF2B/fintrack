@@ -36,4 +36,6 @@ jobs:
           persist-credentials: false
       - if: inputs.dependencies == 'haskell'
         uses: AF2B/fintrack/.github/actions/haskell@main
+        with:
+          dependencies: "false"
       - run: make audit
