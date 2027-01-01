@@ -2,6 +2,14 @@
 
 What each version brought. The newest one comes first.
 
+## v57 (2027-01-01)
+
+- The sheet of the month opens with how much can be spent today without any day until the next income going below zero
+- Prices tells the inflation of the person beside the official one, and the products behind it
+- Prices tells in which store a shopping list costs less, or how to divide it between two
+- Any month can be seen as it was on any day, and any action of the last year can be undone. The changes are kept from this version on
+- The site opens without a network and takes new entries, which are sent later and recorded once
+
 ## v56 (2026-12-31)
 
 - A file above the limit is always answered with its reason: before, the connection could break and the person saw a network error

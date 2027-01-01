@@ -68,4 +68,6 @@ writes one after the other, and puts the first one back if the second one fails.
 | `cabal.project` and `site/version` pin every part | the platform is tested as a set | always the latest of each |
 | The gateway hands out the site | one process less between a person and the data, and the rules of the browser have tests | nginx in front of it |
 | The reader of coupons is a service of its own | content from the internet stays away from the data, and only it needs a way out | the ledger opening pages |
+| The database of the ledger keeps what each entry was, by triggers | no way of writing an entry can forget it, and every read of the present stays as it was | events as the source of truth |
+| An entry without a network waits in the browser, with the key of its request | sending it twice records it once, and the ledger still decides what is accepted | a copy of the data in the browser, to be merged later |
 | The site comes built, from its own release | the design system is private, and no pipeline needs its credential | building it again here |

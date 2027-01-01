@@ -23,14 +23,15 @@ between months. This repository makes one program out of every service, and runs
 
 | Page | What it is for |
 |---|---|
-| Planilha | the entries of a month: search in it or in every month, filter, start an entry from another one, follow a subject with a `#tag` in the note, change or delete several entries at once, undo a deletion, attach a receipt, see what is due in the next 7 days, import the statement of a bank after reviewing it, close the month, save it in Excel or PDF |
+| Planilha | how much can be spent today, and the entries of a month: write one even without a network, search in it or in every month, filter, start an entry from another one, follow a subject with a `#tag` in the note, change or delete several entries at once, undo a deletion, attach a receipt, see what is due in the next 7 days, import the statement of a bank after reviewing it, close the month, save it in Excel or PDF |
 | Compromissos | purchases in installments, entries that repeat every month, and the balance that the next 6 months end with |
 | Contas | what the bank, the wallet and any other account have today, and transfers between them; the statements of a credit card |
 | Gráficos | the balance day by day, spending by category, income against expenses |
 | Metas | goals, with what to save each month and every contribution made, and a budget for each category |
 | Histórico | closed months and imported files, of any bank or made by hand (`.ofx`, `.xlsx`, `.xls`, `.ods`, `.csv`), month by month and year by year |
 | E se? | what a decision does to the next months before it is taken: a purchase, a new income, a recurring entry that ends or a plan paid ahead |
-| Preços | what goes up among the things the person buys, item by item, and where each one is cheaper |
+| Preços | what goes up among the things the person buys, item by item, beside the official inflation, and in which stores a shopping list costs less |
+| Alterações | a month as it was on any day, what changed since then, and every action, to be undone |
 | Ajustes | own categories, backup and restore |
 
 ## How it is built
@@ -60,7 +61,7 @@ Every box with a name of its own is the same program with another command, such 
 |---|---|
 | [fintrack-web](https://github.com/AF2B/fintrack-web) | the screens. The program carries them inside |
 | [fintrack-gateway](https://github.com/AF2B/fintrack-gateway) | the address that a person opens, who is asking, the way to each service, backup and restore |
-| [fintrack-ledger](https://github.com/AF2B/fintrack-ledger) | entries, accounts and credit cards, categories, installments, recurring entries, closed months, prices and the simulation of decisions |
+| [fintrack-ledger](https://github.com/AF2B/fintrack-ledger) | entries, accounts and credit cards, categories, installments, recurring entries, closed months, prices, the changes of the last year and the simulation of decisions |
 | [fintrack-goals](https://github.com/AF2B/fintrack-goals) | goals and monthly budgets |
 | [fintrack-reporting](https://github.com/AF2B/fintrack-reporting) | reports in PDF |
 | [fintrack-coupons](https://github.com/AF2B/fintrack-coupons) | store, day and items of a fiscal coupon |
@@ -141,6 +142,10 @@ only what is theirs, or what is of their family.
 
 The pages of the login are in `chart/login`, with the brand. Before the login, only the
 fonts, the icons and the manifest of the site are open: they are the same for everyone.
+
+A phone that installs the site from this address opens it without a network too. Opening it
+by a plain `http` address of the local network does not: browsers only keep a site that
+came from `https` or from `localhost`.
 
 1. Send the image: `make publish REGISTRY=registry.example.com/fintrack`.
 2. Create two PostgreSQL databases, one for the ledger and one for the goals.
