@@ -2,6 +2,10 @@
 
 What each version brought. The newest one comes first.
 
+## v58 (2027-01-01)
+
+- `make demo` starts a copy full of made-up data in one command, apart from the real one
+
 ## v57 (2027-01-01)
 
 - The sheet of the month opens with how much can be spent today without any day until the next income going below zero
