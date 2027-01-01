@@ -15,11 +15,15 @@ BACKUPS      := backups
 PORT         ?= 8000
 export PORT
 
+# The copy to try things on has a project of its own, so it never meets the real data.
+DEMO_PORT    ?= 8010
+DEMO         := PORT=$(DEMO_PORT) docker compose --project-name fintrack-demo
+
 OSV_SCANNER := ghcr.io/google/osv-scanner:v2.8.1
 GITLEAKS    := ghcr.io/gitleaks/gitleaks:v8.30.1
 SHELLCHECK  := koalaman/shellcheck:v0.11.0@sha256:61862eba1fcf09a484ebcc6feea46f1782532571a34ed51fedf90dd25f925a8d
 
-.PHONY: help version run stop logs status backup smoke image publish install build test binary package \
+.PHONY: help version run demo demo-stop stop logs status backup smoke image publish install build test binary package \
         lint format format-check docs audit secrets deployment check ci clean
 
 help: ## List the available targets
@@ -33,6 +37,15 @@ version: ## Show the version of the platform
 run: image ## Start FinTrack on http://localhost:8000
 	docker compose up --detach --remove-orphans
 	@echo "http://localhost:$(PORT)"
+
+demo: image ## Start a copy with made-up data on http://localhost:8010, always from zero
+	$(DEMO) down --volumes
+	$(DEMO) up --detach
+	scripts/demo.sh http://localhost:$(DEMO_PORT)
+	@echo "http://localhost:$(DEMO_PORT)"
+
+demo-stop: ## Stop the copy and throw its data away
+	$(DEMO) down --volumes
 
 stop: ## Stop FinTrack and keep the data
 	docker compose down

@@ -28,6 +28,7 @@ jobs:
       - run: make binary
       - run: make run
       - run: make smoke
+      - run: make demo demo-stop
       - if: failure()
         run: docker compose logs
       - run: make package

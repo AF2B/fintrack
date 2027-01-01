@@ -128,12 +128,16 @@ It needs Docker. The program comes ready from the
 ```bash
 make run       # http://localhost:8000
 make smoke     # asks every service for something
+make demo      # http://localhost:8010, a copy to try things on
 ```
 
 There is no login: the address opens on this machine only, and gives the data only
 to `localhost` or to an IP address. The data stays in the Docker volume
 `fintrack_data`, and `make stop` keeps it. `make backup` saves everything in a file,
 which the page Ajustes restores. `make` lists every target.
+
+`make demo` never touches that data. It starts a second copy with made-up months,
+coupons, a goal and something to undo, always from zero. `make demo-stop` throws it away.
 
 ## Run for several people
 
