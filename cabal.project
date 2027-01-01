@@ -10,12 +10,12 @@ source-repository-package
 source-repository-package
   type:     git
   location: https://github.com/AF2B/fintrack-ledger.git
-  tag:      v69
+  tag:      v73
 
 source-repository-package
   type:     git
   location: https://github.com/AF2B/fintrack-goals.git
-  tag:      v22
+  tag:      v23
 
 source-repository-package
   type:     git
@@ -25,7 +25,7 @@ source-repository-package
 source-repository-package
   type:     git
   location: https://github.com/AF2B/fintrack-coupons.git
-  tag:      v6
+  tag:      v7
 
 source-repository-package
   type:     git
