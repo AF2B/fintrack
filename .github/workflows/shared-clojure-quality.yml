@@ -1,0 +1,24 @@
+name: Clojure quality
+
+# The format, the lint and the conventions of a repository in Clojure.
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    name: Format, lint and conventions
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: AF2B/fintrack/.github/actions/clojure@main
+      - run: make format-check
+      - run: make lint
+      - run: make conventions
+      - run: make reflection
