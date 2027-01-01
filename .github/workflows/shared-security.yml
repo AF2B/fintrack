@@ -40,4 +40,6 @@ jobs:
           dependencies: "false"
       - if: inputs.dependencies == 'purescript'
         uses: AF2B/fintrack/.github/actions/purescript@main
+      - if: inputs.dependencies == 'clojure'
+        uses: AF2B/fintrack/.github/actions/clojure@main
       - run: make audit

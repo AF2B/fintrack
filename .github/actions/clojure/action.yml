@@ -1,0 +1,34 @@
+name: Clojure
+description: Prepares a runner for the services, with the versions that every one of them uses.
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-java@de7274f081f381c8f8158605e0321c36c376e2e6 # v6.0.1
+      with:
+        distribution: temurin
+        java-version: "25"
+
+    - uses: DeLaGuardo/setup-clojure@6d46099eae24853c33c0482f2bb54edf4f1a4c74 # 13.7.0
+      with:
+        cli: "1.12.5.1664"
+        bb: "1.13.225"
+
+    - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: |
+          ~/.m2/repository
+          ~/.gitlibs
+        key: clojure-${{ runner.os }}-${{ hashFiles('**/deps.edn', '**/bb.edn') }}
+        restore-keys: clojure-${{ runner.os }}-
+
+    # Maven Central refuses the shared addresses of the runners now and then.
+    - name: Download the dependencies
+      shell: bash
+      run: |
+        for attempt in 1 2 3; do
+          make install && exit 0
+          echo "the download failed (attempt ${attempt}): trying again"
+          sleep $((attempt * 15))
+        done
+        exit 1
