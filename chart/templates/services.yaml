@@ -55,6 +55,14 @@ spec:
               containerPort: {{ $service.port }}
             - name: admin
               containerPort: {{ $service.adminPort }}
+          # A program of Java answers about one second after it starts, or later when the
+          # machine is busy.
+          startupProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 1
+            failureThreshold: 60
           readinessProbe:
             httpGet:
               path: /readyz

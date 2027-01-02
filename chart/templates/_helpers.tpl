@@ -33,8 +33,6 @@ capabilities:
   value: {{ .root.Values.timeZone | quote }}
 - name: ENVIRONMENT
   value: production
-- name: GHCRTS
-  value: {{ printf "-M%s" $service.heap | quote }}
 - name: ADMIN_ADDRESS
   value: {{ printf ":%v" $service.adminPort | quote }}
 {{- with .root.Values.sentrySecret }}

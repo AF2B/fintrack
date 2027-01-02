@@ -64,8 +64,9 @@ writes one after the other, and puts the first one back if the second one fails.
 | PostgreSQL per service | the data survives the browser and follows the person | everything in `localStorage`, as the old versions did |
 | The site and the API at one address | one login protects both, and no request crosses sites | two addresses with CORS |
 | One program with every service | one file to download, one version to know and one image to update | an image and a version for each |
+| The program keeps what Java learns from loading it, inside the image | a service starts in 1.1 s in place of 1.8 s, and takes half of the memory | compiling it to native code |
 | Each service still runs apart | the reader of the internet never shares a process with the data, and each one has its own limits | one process for all |
-| `cabal.project` and `site/version` pin every part | the platform is tested as a set | always the latest of each |
+| `deps.edn` and `site/version` pin every part | the platform is tested as a set | always the latest of each |
 | The gateway hands out the site | one process less between a person and the data, and the rules of the browser have tests | nginx in front of it |
 | The reader of coupons is a service of its own | content from the internet stays away from the data, and only it needs a way out | the ledger opening pages |
 | The database of the ledger keeps what each entry was, by triggers | no way of writing an entry can forget it, and every read of the present stays as it was | events as the source of truth |

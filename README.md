@@ -55,7 +55,7 @@ flowchart TD
 On one machine there is no login proxy: the person reaches `gateway` directly.
 
 Every box with a name of its own is the same program with another command, such as
-`fintrack ledger serve`. Each one runs apart, with its own limits and its own way out.
+`java -jar fintrack.jar ledger serve`. Each one runs apart, with its own limits and its own way out.
 
 | Repository | What it does |
 |---|---|
@@ -67,10 +67,11 @@ Every box with a name of its own is the same program with another command, such 
 | [fintrack-coupons](https://github.com/AF2B/fintrack-coupons) | store, day and items of a fiscal coupon |
 | [fintrack-domain](https://github.com/AF2B/fintrack-domain) | money, dates and categories that the services share |
 
-- **Services**: Haskell with GHC 9.12, Servant on Warp, and PostgreSQL 18 with `hasql`.
+- **Services**: Clojure on Java 25, over the [Borba framework](https://github.com/AF2B/borba-framework):
+  Pedestal for the routes, Integrant for the parts of each service, and PostgreSQL 18.
   Typst draws the PDF.
-- **Site**: PureScript with Halogen, and plain CSS, in the Borba Design System.
-- **Operation**: one program for any Linux, Docker Compose on one machine, Helm on
+- **Site**: ClojureScript with Replicant, and plain CSS, in the Borba Design System.
+- **Operation**: one program for any Linux with Java 25, Docker Compose on one machine, Helm on
   Kubernetes, metrics for Prometheus and error reports to Sentry.
 
 [ARCHITECTURE.md](ARCHITECTURE.md) explains who owns what, the rules that hold
@@ -135,6 +136,8 @@ There is no login: the address opens on this machine only, and gives the data on
 to `localhost` or to an IP address. The data stays in the Docker volume
 `fintrack_data`, and `make stop` keeps it. `make backup` saves everything in a file,
 which the page Ajustes restores. `make` lists every target.
+
+The five services take about 700 MB of memory, and answer some 5 seconds after the start.
 
 `make demo` never touches that data. It starts a second copy with made-up months,
 coupons, a goal and something to undo, always from zero. `make demo-stop` throws it away.
@@ -205,21 +208,22 @@ amount, were left out.
 
 ## Change it
 
-It needs GHC 9.12.4 and cabal, both from [GHCup](https://www.haskell.org/ghcup/), with
-`fourmolu` and `hlint`.
+It needs Java 25, the [Clojure CLI](https://clojure.org/guides/install_clojure) and
+[Babashka](https://babashka.org).
 
 ```bash
-make install   # brings the site and builds the dependencies
+make install   # brings the site, the dependencies and the tools
 make test
+make build     # the program, in dist/
 make check     # what a change must pass before a push
 ```
 
-The program is made of the services that `cabal.project` pins and of the site that
+The program is made of the services that `deps.edn` pins and of the site that
 `site/version` pins, with its digest. To bring a new version of one of them, change its
 number there. To publish the platform:
 
-1. Raise `version` in `fintrack.cabal` and both versions in `chart/Chart.yaml`:
-   `make check` refuses them when they differ.
+1. Raise the version in `resources/fintrack/platform/version` and both versions in
+   `chart/Chart.yaml`: `make check` refuses them when they differ.
 2. Merge, and push a tag with the same number, such as `v54`.
 
 The tag starts the pipeline `release`, and nothing else does. It builds the program, runs
