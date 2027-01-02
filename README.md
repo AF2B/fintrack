@@ -67,8 +67,9 @@ Every box with a name of its own is the same program with another command, such 
 | [fintrack-coupons](https://github.com/AF2B/fintrack-coupons) | store, day and items of a fiscal coupon |
 | [fintrack-domain](https://github.com/AF2B/fintrack-domain) | money, dates and categories that the services share |
 
-- **Services**: Clojure on Java 25, over the [Borba framework](https://github.com/AF2B/borba-framework):
-  Pedestal for the routes, Integrant for the parts of each service, and PostgreSQL 18.
+- **Services**: Clojure on Java 25, over the components of the Borba framework, which start
+  in [borba-core-component](https://github.com/AF2B/borba-core-component): Pedestal for the
+  routes, Integrant for the parts of each service. The data stays in PostgreSQL 18, and
   Typst draws the PDF.
 - **Site**: ClojureScript with Replicant, and plain CSS, in the Borba Design System.
 - **Operation**: one program for any Linux with Java 25, Docker Compose on one machine, Helm on
