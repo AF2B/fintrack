@@ -30,5 +30,7 @@ runs:
           make install && exit 0
           echo "the download failed (attempt ${attempt}): trying again"
           sleep $((attempt * 15))
+          # Maven remembers that a file was not found, and would not ask for it again.
+          find ~/.m2 -name '*.lastUpdated' -delete
         done
         exit 1
