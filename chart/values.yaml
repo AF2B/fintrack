@@ -34,8 +34,8 @@ login:
     limits: { memory: 64Mi }
 
 # callers: who may reach the service. Everyone else is refused by the network.
-# heap: the most that the program keeps in memory, about 10% below the limit of the
-#   container. Change both together.
+# resources: a service keeps its data in up to 60% of the limit of memory. The rest is for
+#   Java itself.
 # databaseSecret: secret created by hand, whose key "url" has the connection.
 services:
   gateway:
@@ -44,9 +44,8 @@ services:
     replicas: 2
     callers: [login]
     resources:
-      requests: { cpu: 25m, memory: 64Mi }
+      requests: { cpu: 25m, memory: 160Mi }
       limits: { memory: 512Mi }
-    heap: 460m
 
   ledger:
     port: 8081
@@ -54,11 +53,10 @@ services:
     replicas: 2
     callers: [gateway, goals, reporting]
     databaseSecret: fintrack-ledger-database
-    # A restore of 55 MB, with the largest receipts, takes 480 MB for a moment.
+    # A restore with 20 thousand entries and all the receipts takes 440 MB for a moment.
     resources:
-      requests: { cpu: 50m, memory: 64Mi }
-      limits: { memory: 512Mi }
-    heap: 460m
+      requests: { cpu: 50m, memory: 256Mi }
+      limits: { memory: 768Mi }
 
   goals:
     port: 8082
@@ -67,20 +65,18 @@ services:
     callers: [gateway, reporting]
     databaseSecret: fintrack-goals-database
     resources:
-      requests: { cpu: 25m, memory: 64Mi }
-      limits: { memory: 256Mi }
-    heap: 230m
+      requests: { cpu: 25m, memory: 160Mi }
+      limits: { memory: 320Mi }
 
   reporting:
     port: 8083
     adminPort: 9093
     replicas: 2
     callers: [gateway]
+    # Typst, which draws the PDF, is a process of its own in the same limit.
     resources:
-      requests: { cpu: 50m, memory: 128Mi }
-      limits: { memory: 384Mi }
-    # Most of the limit is for Typst, a process of its own that draws the PDF.
-    heap: 128m
+      requests: { cpu: 50m, memory: 160Mi }
+      limits: { memory: 512Mi }
 
   # The only service that goes out: it opens the page of a coupon at the tax office.
   coupons:
@@ -89,6 +85,5 @@ services:
     replicas: 2
     callers: [gateway]
     resources:
-      requests: { cpu: 10m, memory: 32Mi }
-      limits: { memory: 128Mi }
-    heap: 115m
+      requests: { cpu: 10m, memory: 128Mi }
+      limits: { memory: 256Mi }

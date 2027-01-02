@@ -1,6 +1,6 @@
 name: Security
 
-# Looks for secrets in the whole history. With the compiler, it also looks for known
+# Looks for secrets in the whole history. It also looks for known
 # vulnerabilities in the dependencies.
 
 on:
@@ -9,7 +9,7 @@ on:
       dependencies:
         description: The language whose dependencies are checked.
         type: string
-        default: haskell
+        default: clojure
 
 permissions:
   contents: read
@@ -34,12 +34,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - if: inputs.dependencies == 'haskell'
-        uses: AF2B/fintrack/.github/actions/haskell@main
-        with:
-          dependencies: "false"
-      - if: inputs.dependencies == 'purescript'
-        uses: AF2B/fintrack/.github/actions/purescript@main
       - if: inputs.dependencies == 'clojure'
         uses: AF2B/fintrack/.github/actions/clojure@main
       - run: make audit

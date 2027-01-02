@@ -2,6 +2,12 @@
 
 What each version brought. The newest one comes first.
 
+## v59 (2027-01-02)
+
+- Every service and the site are written in Clojure and ClojureScript, over the Borba framework. The pages, the routes, the files and the tables are the same: it opens the data that v58 left, and a backup of one is restored in the other
+- Each service has a limit of memory on one machine too. The five of them take about 700 MB, more than in v58, since each one runs on Java
+- The program needs Java 25: the image already has it
+
 ## v58 (2027-01-01)
 
 - `make demo` starts a copy full of made-up data in one command, apart from the real one

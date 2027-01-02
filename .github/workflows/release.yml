@@ -25,7 +25,8 @@ jobs:
           persist-credentials: false
       - name: Refuse a tag that is not the version of the program
         run: test "$(make --silent version)" = "$GITHUB_REF_NAME"
-      - run: make binary
+      - uses: AF2B/fintrack/.github/actions/clojure@main
+      - run: make build
       - run: make run
       - run: make smoke
       - run: make demo demo-stop

@@ -1,0 +1,16 @@
+;; What the platform puts over the configuration of the gateway: the site in
+;; front of it, at the same address.
+{:service/namespaces
+ [fintrack.platform.site]
+
+ :ig/system
+ {:fintrack.platform/site
+  {:folder "fintrack/site"
+   :inside #ig/ref :fintrack/observer}
+
+  :fintrack.platform/jetty
+  {:inside #ig/ref :fintrack/jetty}
+
+  [:fintrack/public :server/http]
+  {:interceptors      #ig/ref :fintrack.platform/site
+   :container-options #ig/ref :fintrack.platform/jetty}}}
